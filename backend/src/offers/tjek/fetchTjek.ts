@@ -1,22 +1,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { DEALER_IDS, TJEK_API } from "./tjekApi.ts";
 
 // Henter hver kædes aktuelle ugeavis fra Tjek og gemmer tilbuddene som fixtures.
 // Kør: npm run fetch-offers
-const API = "https://squid-api.tjek.com/v2";
 const MAX_OFFERS = 100; // Tjek giver højst 100 pr. kald
-
-// Dealer-id'er fra GET /dealers?country_id=DK
-const CHAINS: Record<string, string> = {
-  netto: "9ba51",
-  foetex: "bdf5A",
-  bilka: "93f13",
-  superbrugsen: "0b1e8",
-  kvickly: "c1edq",
-  "365discount": "DWZE1w",
-  lidl: "71c90",
-  rema1000: "11deC",
-};
 
 type TjekCatalog = {
   id: string;
@@ -29,7 +17,7 @@ type TjekCatalog = {
 const fixturesDir = join(import.meta.dirname, "fixtures");
 mkdirSync(fixturesDir, { recursive: true });
 
-for (const [slug, dealerId] of Object.entries(CHAINS)) {
+for (const [slug, dealerId] of Object.entries(DEALER_IDS)) {
   const catalogs = await getJson<TjekCatalog[]>(`/catalogs?dealer_ids=${dealerId}&limit=100`);
   const catalog = pickWeeklyCatalog(catalogs);
   if (!catalog) {
@@ -62,7 +50,7 @@ function days(from: string, to: string): number {
 }
 
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(API + path);
+  const res = await fetch(TJEK_API + path);
   if (!res.ok) throw new Error(`Tjek svarede ${res.status} på ${path}`);
   return (await res.json()) as T;
 }

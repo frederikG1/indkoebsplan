@@ -24,6 +24,7 @@
     "evaluate": "tsx src/evaluation/evaluate.ts",
     "import-offers": "tsx src/offers/importOffers.ts",
     "fetch-offers": "tsx src/offers/tjek/fetchTjek.ts",
+    "fetch-stores": "tsx src/offers/tjek/fetchStores.ts",
     "analyze-offers": "tsx src/offers/tjek/analyzeOffers.ts"
   },
   "keywords": [],
