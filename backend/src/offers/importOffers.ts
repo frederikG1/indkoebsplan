@@ -4,6 +4,7 @@ import db from "../database/connection.ts";
 import type { Offer } from "./types.ts";
 import type { TjekOffer } from "./tjek/tjekTypes.ts";
 import { toOffers } from "./tjek/TjekOfferAdapter.ts";
+import { classifyProducts } from "./classifyProducts.ts";
 
 // Kør: npm run import-offers [sti/til/tjek.json]
 // Uden argument importeres alle fixtures (hentet med npm run fetch-offers).
@@ -19,6 +20,7 @@ const tjekOffers = files.flatMap(
 );
 
 saveOffers(toOffers(tjekOffers));
+classifyProducts();
 
 // En import er et øjebliksbillede af kædens tilbudsavis: kædens gamle tilbud
 // erstattes, så importen kan køres flere gange uden dubletter.

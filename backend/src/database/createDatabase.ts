@@ -5,6 +5,7 @@ const deleteMode = process.argv.includes("--delete");
 if (deleteMode) {
   db.exec(`DROP TABLE IF EXISTS list_item`);
   db.exec(`DROP TABLE IF EXISTS offer`);
+  db.exec(`DROP TABLE IF EXISTS product_category`);
   db.exec(`DROP TABLE IF EXISTS product`);
   db.exec(`DROP TABLE IF EXISTS category`);
   db.exec(`DROP TABLE IF EXISTS store`);
@@ -19,12 +20,19 @@ db.exec(`CREATE TABLE IF NOT EXISTS category (
 
 db.exec(`CREATE TABLE IF NOT EXISTS product (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    category_id INTEGER REFERENCES category(id) ON DELETE SET NULL,
     gtin TEXT UNIQUE,
     name TEXT NOT NULL,
     brand TEXT,
     quantity REAL,
     unit TEXT
+    )`);
+
+// Mange-til-mange: et "eller"-tilbud som "Kaffe eller te" hører til begge kategorier.
+// Kategorien hører til produktet, fordi den findes ud fra produktets navn (overskriften).
+db.exec(`CREATE TABLE IF NOT EXISTS product_category (
+    product_id INTEGER NOT NULL REFERENCES product(id) ON DELETE CASCADE,
+    category_id INTEGER NOT NULL REFERENCES category(id) ON DELETE CASCADE,
+    PRIMARY KEY (product_id, category_id)
     )`);
 
 db.exec(`CREATE TABLE IF NOT EXISTS chain (
