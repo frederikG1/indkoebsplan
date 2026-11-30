@@ -5,16 +5,15 @@ import type { Store } from "../core/stores.ts";
 
 const router = Router();
 
-
+// date er indkøbsdagen som "YYYY-MM-DD". Frontenden sender dags dato i dansk tid.
 router.post("/plans", (req, res) => {
-  const { location, items, maxStores, maxKm } = req.body;
-  if (!location || !items?.length) {
-    return res.status(400).send({ errorMessage: "location og items er påkrævet" });
+  const { location, items, maxStores, maxKm, date } = req.body;
+  if (!location || !items?.length || !date) {
+    return res.status(400).send({ errorMessage: "location, items og date er påkrævet" });
   }
 
-  // Indkøbsdatoen (standard i dag)
-  const date: string = req.body.date ?? new Date().toISOString().slice(0, 10);
-  const moment = `${date}T12:00:00.000Z`;
+  // Kun tilbud, der gælder på indkøbsdagen. Kl. 12 UTC ligger midt på den danske dag.
+  const midday = `${date}T12:00:00.000Z`;
 
   const stores = db
     .prepare("SELECT id, chain_id AS chainId, name, latitude, longitude FROM store")
@@ -28,7 +27,7 @@ router.post("/plans", (req, res) => {
        JOIN product_category pc ON pc.product_id = o.product_id
        WHERE o.valid_from <= ? AND o.valid_to >= ?`,
     )
-    .all(moment, moment) as CategoryOffer[];
+    .all(midday, midday) as CategoryOffer[];
 
   const result = createPlans({ location, items, stores, offers, maxStores, maxKm });
   if (result.stores.length === 0) {
