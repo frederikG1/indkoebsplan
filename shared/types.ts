@@ -23,3 +23,8 @@ export type Plan = {
   coveredCount: number;
   savingsCents: number; // i forhold til referenceplanen; kan være negativ
 };
+
+// Det, POST /plans returnerer pr. plan.
+export type PlanWithKm = Plan & {
+  extraKm: number; // i forhold til referenceplanens rute; kan være negativ
+};

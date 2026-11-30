@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildPlans, type PlanItem } from "./plans.ts";
+import { buildPlans, createPlans, type PlanItem } from "./plans.ts";
 
 const NETTO = 1;
 const REMA = 2;
@@ -53,4 +53,37 @@ test("buildPlans dropper kombinationer med en overflødig butik", () => {
   const plans = buildPlans(items, [NETTO, REMA], 2);
 
   assert.deepEqual(plans.map((p) => p.chainIds), [[NETTO], [REMA]]);
+});
+
+// Håndregnet eksempel. Placering (0, 0), og 0,01 breddegrad ≈ 1,11 km.
+//   Netto (kæde 1) 1,11 km nord, REMA (kæde 2) 2,22 km syd, Lidl (kæde 3) 11 km væk → uden for 5 km.
+//   mælk: Netto 700, REMA 800    smør: REMA 2000, Lidl 1000 (Lidl er for langt væk)
+// Planer: Netto+REMA 2 varer 2700, REMA 2 varer 2800 ← reference, Netto 1 vare 700.
+// Ruter: REMA tur-retur 4,45 km. Netto+REMA: 1,11 + 3,34 + 2,22 = 6,67 km → ekstra 2,22 km.
+//        Netto tur-retur 2,22 km → ekstra 2,22 − 4,45 = −2,22 km.
+test("createPlans finder butikker, planer og ekstra km", () => {
+  const result = createPlans({
+    location: { latitude: 0, longitude: 0 },
+    items: [
+      { id: 1, name: "mælk", categoryId: 10, quantity: 1 },
+      { id: 2, name: "smør", categoryId: 20, quantity: 1 },
+    ],
+    stores: [
+      { id: 1, chainId: NETTO, name: "Netto", latitude: 0.01, longitude: 0 },
+      { id: 2, chainId: REMA, name: "REMA", latitude: -0.02, longitude: 0 },
+      { id: 3, chainId: LIDL, name: "Lidl", latitude: 0.1, longitude: 0 },
+    ],
+    offers: [
+      { offerId: 10, chainId: NETTO, priceCents: 700, categoryId: 10 },
+      { offerId: 11, chainId: REMA, priceCents: 800, categoryId: 10 },
+      { offerId: 20, chainId: REMA, priceCents: 2000, categoryId: 20 },
+      { offerId: 21, chainId: LIDL, priceCents: 1000, categoryId: 20 },
+    ],
+  });
+
+  assert.deepEqual(result.stores.map((s) => s.chainId), [NETTO, REMA]);
+  assert.deepEqual(result.plans.map((p) => p.chainIds), [[NETTO, REMA], [REMA], [NETTO]]);
+  assert.deepEqual(result.plans.map((p) => p.totalCents), [2700, 2800, 700]);
+  const km = result.plans.map((p) => Math.round(p.extraKm * 100) / 100);
+  assert.deepEqual(km, [2.22, 0, -2.22]);
 });

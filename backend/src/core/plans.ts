@@ -1,5 +1,6 @@
-import type { Plan, PlanLine } from "../../../shared/types.ts";
-import { MAX_STOPS } from "./distance.ts";
+import type { Plan, PlanLine, PlanWithKm } from "../../../shared/types.ts";
+import { type Coordinates, extraKm, MAX_STOPS } from "./distance.ts";
+import { type NearbyStore, nearestStorePerChain, type Store } from "./stores.ts";
 
 // Beregner planer for 1–3 kæder ud fra listepunkter med matchede tilbud.
 // Reglerne står i docs/planlaegning.md, afsnit 4.
@@ -119,4 +120,61 @@ export function buildPlans(
   }
 
   return plans;
+}
+
+// Et listepunkt, som klienten sender det i POST /plans.
+export type RequestItem = {
+  id: number;
+  name: string;
+  categoryId: number;
+  quantity: number;
+};
+
+// Et gyldigt tilbud fra databasen med én af produktets kategorier.
+export type CategoryOffer = PlanOffer & { categoryId: number };
+
+export type CreatePlansInput = {
+  location: Coordinates;
+  items: RequestItem[];
+  stores: Store[];
+  offers: CategoryOffer[];
+  maxStores?: number;
+  maxKm?: number;
+};
+
+// Hele vejen fra liste til planer: nærmeste butik pr. kæde, tilbud pr. vare,
+// planer og ekstra km. Routeren henter butikker og tilbud fra databasen og kalder denne.
+// Er `stores` tom, ligger der ingen butik inden for radius.
+export function createPlans(input: CreatePlansInput): {
+  stores: NearbyStore[];
+  plans: PlanWithKm[];
+} {
+  const stores = nearestStorePerChain(input.location, input.stores, input.maxKm);
+
+  // Hvert listepunkt får de tilbud, der ligger i dets kategori.
+  const planItems: PlanItem[] = input.items.map((item) => ({
+    itemId: item.id,
+    name: item.name,
+    quantity: item.quantity,
+    offers: input.offers.filter((offer) => offer.categoryId === item.categoryId),
+  }));
+
+  const chainIds = stores.map((store) => store.chainId);
+  const plans = buildPlans(planItems, chainIds, input.maxStores);
+
+  // Ekstra km måles mod referenceplanen, som er den første plan med én butik.
+  // Samme regel som i buildPlans. Ændres den, skal den ændres begge steder.
+  const storeByChain = new Map(stores.map((store) => [store.chainId, store]));
+  // Findes altid: buildPlans får kun kæder fra stores.
+  const stopsFor = (plan: Plan) => plan.chainIds.map((id) => storeByChain.get(id)!);
+  const reference = plans.find((plan) => plan.chainIds.length === 1);
+  const referenceStops = reference ? stopsFor(reference) : [];
+
+  return {
+    stores,
+    plans: plans.map((plan) => ({
+      ...plan,
+      extraKm: extraKm(input.location, stopsFor(plan), referenceStops),
+    })),
+  };
 }
