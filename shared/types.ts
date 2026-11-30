@@ -13,6 +13,7 @@ export type PlanLine = {
   itemId: number;
   offerId: number | null;
   chainId: number | null;
+  productName: string | null; // tilbuddets navn, fx "Arla letmælk 1 l"
   priceCents: number | null; // tilbudspris × antal på listen
 };
 

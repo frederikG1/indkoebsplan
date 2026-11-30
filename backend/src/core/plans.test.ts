@@ -19,15 +19,15 @@ const LIDL = 3;
 test("buildPlans vælger billigste tilbud, sorterer og beregner besparelse", () => {
   const items: PlanItem[] = [
     { itemId: 1, name: "mælk", quantity: 2, offers: [
-      { offerId: 10, chainId: NETTO, priceCents: 700 },
-      { offerId: 11, chainId: REMA, priceCents: 800 },
+      { offerId: 10, chainId: NETTO, productName: "tilbud 10", priceCents: 700 },
+      { offerId: 11, chainId: REMA, productName: "tilbud 11", priceCents: 800 },
     ] },
     { itemId: 2, name: "kaffe", quantity: 1, offers: [
-      { offerId: 20, chainId: NETTO, priceCents: 4000 },
-      { offerId: 21, chainId: LIDL, priceCents: 3500 },
+      { offerId: 20, chainId: NETTO, productName: "tilbud 20", priceCents: 4000 },
+      { offerId: 21, chainId: LIDL, productName: "tilbud 21", priceCents: 3500 },
     ] },
     { itemId: 3, name: "smør", quantity: 1, offers: [
-      { offerId: 30, chainId: REMA, priceCents: 2000 },
+      { offerId: 30, chainId: REMA, productName: "tilbud 30", priceCents: 2000 },
     ] },
   ];
 
@@ -45,8 +45,8 @@ test("buildPlans vælger billigste tilbud, sorterer og beregner besparelse", () 
 test("buildPlans dropper kombinationer med en overflødig butik", () => {
   const items: PlanItem[] = [
     { itemId: 1, name: "mælk", quantity: 1, offers: [
-      { offerId: 10, chainId: NETTO, priceCents: 700 },
-      { offerId: 11, chainId: REMA, priceCents: 800 },
+      { offerId: 10, chainId: NETTO, productName: "tilbud 10", priceCents: 700 },
+      { offerId: 11, chainId: REMA, productName: "tilbud 11", priceCents: 800 },
     ] },
   ];
 
@@ -69,15 +69,15 @@ test("createPlans finder butikker, planer og ekstra km", () => {
       { id: 2, name: "smør", categoryId: 20, quantity: 1 },
     ],
     stores: [
-      { id: 1, chainId: NETTO, name: "Netto", latitude: 0.01, longitude: 0 },
-      { id: 2, chainId: REMA, name: "REMA", latitude: -0.02, longitude: 0 },
-      { id: 3, chainId: LIDL, name: "Lidl", latitude: 0.1, longitude: 0 },
+      { id: 1, chainId: NETTO, chainName: "Kæde", name: "Netto", latitude: 0.01, longitude: 0 },
+      { id: 2, chainId: REMA, chainName: "Kæde", name: "REMA", latitude: -0.02, longitude: 0 },
+      { id: 3, chainId: LIDL, chainName: "Kæde", name: "Lidl", latitude: 0.1, longitude: 0 },
     ],
     offers: [
-      { offerId: 10, chainId: NETTO, priceCents: 700, categoryId: 10 },
-      { offerId: 11, chainId: REMA, priceCents: 800, categoryId: 10 },
-      { offerId: 20, chainId: REMA, priceCents: 2000, categoryId: 20 },
-      { offerId: 21, chainId: LIDL, priceCents: 1000, categoryId: 20 },
+      { offerId: 10, chainId: NETTO, productName: "tilbud 10", priceCents: 700, categoryId: 10 },
+      { offerId: 11, chainId: REMA, productName: "tilbud 11", priceCents: 800, categoryId: 10 },
+      { offerId: 20, chainId: REMA, productName: "tilbud 20", priceCents: 2000, categoryId: 20 },
+      { offerId: 21, chainId: LIDL, productName: "tilbud 21", priceCents: 1000, categoryId: 20 },
     ],
   });
 

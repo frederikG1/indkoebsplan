@@ -3,9 +3,9 @@ import type { Plan } from "../../../shared/types"
 export const examplePlan: Plan = {
     chainIds: [1, 2],
     lines: [
-        { itemId: 1, offerId: 10, chainId: 1, priceCents: 3500 },
-        { itemId: 2, offerId: 20, chainId: 2, priceCents: 2 * 1000 },
-        { itemId: 3, offerId: null, chainId: null, priceCents: null },
+        { itemId: 1, offerId: 10, chainId: 1, productName: "Merrild kaffe 400 g", priceCents: 3500 },
+        { itemId: 2, offerId: 20, chainId: 2, productName: "Arla letmælk 1 l", priceCents: 2 * 1000 },
+        { itemId: 3, offerId: null, chainId: null, productName: null, priceCents: null },
     ],
     totalCents: 5500,
     coveredCount: 2,

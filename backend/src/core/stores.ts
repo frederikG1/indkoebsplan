@@ -5,7 +5,8 @@ export const DEFAULT_MAX_DISTANCE_KM = 5;
 export type Store = Coordinates & {
   id: number;
   chainId: number;
-  name: string;
+  chainName: string; // fx "Lidl"
+  name: string; // butikkens eget navn, fx "København N"
 };
 
 export type NearbyStore = Store & { km: number };

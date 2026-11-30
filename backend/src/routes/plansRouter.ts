@@ -16,14 +16,19 @@ router.post("/plans", (req, res) => {
   const midday = `${date}T12:00:00.000Z`;
 
   const stores = db
-    .prepare("SELECT id, chain_id AS chainId, name, latitude, longitude FROM store")
+    .prepare(
+      `SELECT s.id, s.chain_id AS chainId, c.name AS chainName, s.name, s.latitude, s.longitude
+       FROM store s
+       JOIN chain c ON c.id = s.chain_id`,
+    )
     .all() as Store[];
 
   const offers = db
     .prepare(
       `SELECT o.id AS offerId, o.chain_id AS chainId, o.price_cents AS priceCents,
-              pc.category_id AS categoryId
+              p.name AS productName, pc.category_id AS categoryId
        FROM offer o
+       JOIN product p ON p.id = o.product_id
        JOIN product_category pc ON pc.product_id = o.product_id
        WHERE o.valid_from <= ? AND o.valid_to >= ?`,
     )

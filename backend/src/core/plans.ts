@@ -8,6 +8,7 @@ import { type NearbyStore, nearestStorePerChain, type Store } from "./stores.ts"
 export type PlanOffer = {
   offerId: number;
   chainId: number;
+  productName: string;
   priceCents: number;
 };
 
@@ -44,12 +45,13 @@ function cheapestLine(item: PlanItem, chainIds: number[]): PlanLine {
   }
 
   if (best === null) {
-    return { itemId: item.itemId, offerId: null, chainId: null, priceCents: null };
+    return { itemId: item.itemId, offerId: null, chainId: null, productName: null, priceCents: null };
   }
   return {
     itemId: item.itemId,
     offerId: best.offerId,
     chainId: best.chainId,
+    productName: best.productName,
     priceCents: best.priceCents * item.quantity,
   };
 }
