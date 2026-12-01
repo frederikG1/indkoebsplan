@@ -81,10 +81,21 @@ Reglerne er skrevet, før mærkningen begyndte, og er ikke ændret undervejs.
 
 ### Kendte begrænsninger
 
-- Taksonomiens keywords er skrevet med de samme tilbud for øje. Tallene herfra er derfor lidt optimistiske. En senere uge kan bruges som holdout.
+- Taksonomiens keywords er skrevet med de samme tilbud for øje. Tallene herfra er derfor lidt optimistiske. Derfor findes et holdout-sæt fra en senere uge (se nedenfor).
 - Facit er lavet af en sprogmodel og ikke af et menneske.
 - Med 86 kategorier får de fleste kategorier kun få eksempler. Hovedtallet er derfor samlet precision og recall over alle tilbud.
 - Ugen er præget af jul, hvilket giver mange `ingen`.
+
+## Holdout-sæt
+
+Et ekstra testsæt, som ingen kigger på, mens matchingen forbedres. Testsættet ovenfor bruges til fejlanalyse og forbedringsrunder. Holdout bruges kun én gang, efter den sidste runde, til at måle matchingen på tilbud, som keywords ikke er tilpasset til. Filen er `backend/src/evaluation/holdout.tsv` og har samme format som testsættet.
+
+- **Kilde:** fixtures fra Tjek, hentet 30. nov. 2026 (de første 100 tilbud fra hver af de 8 kæders ugeavis).
+- **Udtræk:** de 800 tilbud blev blandet tilfældigt (fast seed 20261201), og de første 25 unikke overskrifter pr. kæde blev taget. Overskrifter, der allerede står i testsættet, blev sprunget over (127 tilbud), fordi mange varer går igen fra uge til uge. Det giver 200 tilbud.
+- **Mærkning:** udført af en sprogmodel (Claude Sonnet) efter de samme mærkningsregler og afgjorte eksempler, inklusive rettelserne fra testsættets kontrol. Modellen havde kun reglerne, kategorinavnene og overskrifterne, ikke keywords eller matcheren.
+- **Kontrol:** en anden model (Claude Opus) gennemgik en tilfældig stikprøve på 40 rækker og var enig i 38. Én afgørelse blev gjort ensartet: et temamarked for en kategori ("X-marked") får kategorien, ligesom "Marabou slikmarked" er Slik. Det gav 1 rettet række, markeret med en note.
+- **Adskillelse:** den model, der hjælper med forbedringsrunderne, har ikke set holdout-tilbuddene. Kontrollen rapporterede kun tal og generelle regler, ingen overskrifter.
+- **Resultat:** 200 tilbud. 127 er `ingen`, 73 har mindst én kategori, og 4 har flere kategorier.
 
 ## Evaluering
 
