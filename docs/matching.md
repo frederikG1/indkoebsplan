@@ -114,7 +114,7 @@ Et ekstra testsæt, som ingen kigger på, mens matchingen forbedres. Testsættet
 
 ### Resultater
 
-**Runde 1: baseline** (2026-11-17, keyword-matching som beskrevet ovenfor). Målt på udviklingssættet, som keywords er skrevet ud fra, så tallene er optimistiske.
+**Baseline** (2026-11-17, keyword-matching som beskrevet ovenfor). Målt på udviklingssættet, som keywords er skrevet ud fra, så tallene er optimistiske.
 
 | Mål | Værdi |
 |---|---|
@@ -124,3 +124,65 @@ Et ekstra testsæt, som ingen kigger på, mens matchingen forbedres. Testsættet
 | Falske alarmer på `ingen`-tilbud | 11 af 234 |
 
 De største svagheder er Slik (recall 2 af 14) og Chokolade (1 af 5), hvor varetypen ofte kun står som et mærke eller produktnavn ("Juleskum", "Guld barre"), samt marinerede varer ("brystfilet med lage"), som matcheren ikke kan skelne fra rå varer.
+
+### Fejlanalyse (1. dec)
+
+De 39 forkerte tilbud i baseline faldt i fem grupper:
+
+| Gruppe | Antal | Eksempel | Fejltype |
+|---|---|---|---|
+| A. Slik/chokolade kun ved navn eller mærke | 16 | "Samba flødeboller", "Toms bars" | FN |
+| B. Afledte varer rammes af et keyword | 12 | "kyllingebryst med lage", "fyldt pasta", "Dansukker Flormelis" | FP |
+| C. Ostetyper mangler | 3 | gouda, cheddar, vesterhavsost | FN |
+| D. Manglende ord og bøjninger | 5 | "hele lår", "ispraliner" | FN |
+| E. Andet, herunder facit i strid med reglerne | 3 | "Premieur clementiner" = `ingen` | blandet |
+
+Runderne blev lagt i rækkefølgen B+C, A+D og E: først klare regler med lav risiko, så ord med større risiko for nye fejl.
+
+### Facitrettelser før runderne
+
+To rækker stred mod allerede dokumenterede regler og blev rettet, før runderne begyndte. De er markeret med en note i `testset.tsv`:
+
+- "Premieur clementiner" → Appelsiner (stikprøvekontrollens regel "klementiner er Appelsiner" gælder også stavemåden med c).
+- "Helbønnemarked" → Kaffe (et temamarked får kategorien, som det afgjorte eksempel "Marabou slikmarked").
+
+Målt efter rettelserne og før runderne: precision 92,4 %, recall 86,3 %, TP/FP/FN 157/13/25, falske alarmer 9 af 232. Det er udgangspunktet for runderne nedenfor.
+
+### Forbedringsrunder (1. dec)
+
+Hver runde er én ændring af `categories.json` → `npm run evaluate` → notat. Alle runder er målt på testsættet (udviklingssættet). Holdout-sættet er ikke åbnet.
+
+**Runde 1: afledte varer og ostetyper (B + C).**
+- Nye exclude-keywords for tilberedte eller smagsatte varer (regel 5): "med lage", "marineret" og "stegte" på kylling; "fyldt" på Pasta; "flormelis" på Sukker; "bouillon" på Fløde; "booster" og "energidrik" på Sodavand; "pebernødder" på Chokolade.
+- Skiveost fik "gouda", "cheddar" og "vesterhavsost". Det gav to nye falske fund (ost i tern og chiligouda), så Skiveost fik også exclude "tern " og "chili".
+- Bivirkning: "Faxe Kondi Booster, Royal Club eller Shaker" mister nu Sodavand, fordi en exclude gælder hele overskriften.
+
+**Runde 2: slikord og manglende bøjninger (A + D).**
+- Slik fik generiske ord for varetypen: "flødebolle", "snebolde", "karamel", "lakrids", "bolsjer", " skum " og "juleskum" (exclude "karamelsauce"). Chokolade fik "barre", Pålægschokolade "chokopålæg", Is "ispralin" og Kyllingelår "hele lår".
+- Mærker er ikke tilføjet. Taksonomiens regel om, at mærker kun bruges, når mærket kun laver én slags vare, gælder stadig.
+
+**Runde 3: resterende enkeltfejl (E).**
+- Bacon fik exclude "hakkebøf" (hakkebøffer med bacon er ikke bacon). Spegepølse fik exclude "hapser" (snack). Skinkepålæg bruger nu "hamburgerryg i skiver" i stedet for "hamburgerryg", fordi en hel hamburgerryg er en steg og ikke pålæg (regel 3).
+
+**Rettelser efter review.** Et kodereview (Claude Sonnet) afprøvede de nye ord på opdigtede overskrifter, der ikke er fra testsættet, og fandt fire ord, der ville ramme forkert i andre uger. De er strammet:
+- "barre" → " barre " som helt ord, så "Proteinbarre" og "Müslibarre" ikke bliver Chokolade.
+- "karamel" → "karameller", så "Karamelliseret løg" og "Karamel yoghurt" ikke bliver Slik. Koster "Guld-karamel" (1 FN).
+- " skum " er fjernet fra Slik ("Skum bad", "Mammen skum"). "juleskum" bliver.
+- Kyllingelår fik exclude " gris ", " and " og "kalkun" ("Hele lår af gris"). Slik fik exclude " te " ("Lakrids te"). Exclude "karamelsauce" er fjernet, da "karamel" ikke længere er et keyword.
+
+| | Precision | Recall | TP / FP / FN | Falske alarmer |
+|---|---|---|---|---|
+| Baseline (17. nov) | 91,2 % | 86,1 % | 155 / 15 / 25 | 11 af 234 |
+| Efter facitrettelser | 92,4 % | 86,3 % | 157 / 13 / 25 | 9 af 232 |
+| Runde 1 | 98,1 % | 87,4 % | 159 / 3 / 23 | 1 af 232 |
+| Runde 2 | 98,3 % | 95,1 % | 173 / 3 / 9 | 1 af 232 |
+| Runde 3 | 100,0 % | 95,1 % | 173 / 0 / 9 | 0 af 232 |
+| Efter review (endelig) | 100,0 % | 94,5 % | 172 / 0 / 10 | 0 af 232 |
+
+**Tilbageværende fejl (10), alle FN:**
+- Varetypen står kun som mærke eller produktnavn (6): "Ferrero collection", "Kinder Bueno …", "THEM Guld eller Fætter Kras", "Toms festival … Geisha, Merci gaveæske", "Naturli' drik" og "Skildpadde 3 pak, Guld-karamel …". Kræver mærker eller meget brede ord som keywords, hvilket taksonomiens regel udelukker.
+- Exclude-ordet "kalender" udelukker hele overskriften (2): "Skipper's piber eller … julekalender".
+- "Booster" udelukker hele overskriften (1), se runde 1.
+- "Coop kylling" (1): " kylling " alene ville også ramme "kylling-brystfilet".
+
+**Vurdering.** 100 % precision på udviklingssættet betyder ikke, at matcheren er fejlfri. Ændringerne er lavet ud fra netop disse fejl, så tallene er stærkt optimistiske. Det ærlige tal er holdout-målingen i rapportfasen. De fleste ændringer er generelle regler (fx "tilberedte varer udelukkes"). Seks er dog lavet ud fra ét enkelt tilbud: "hapser", "hakkebøf", "ispralin", "chokopålæg", "booster" og "pebernødder". De nye ord er kun afprøvet på testsættet og på reviewets opdigtede overskrifter, ikke på andre ugers tilbud. Den største strukturelle begrænsning er, at en exclude gælder hele overskriften. Et tilbud med flere varer mister derfor en kategori, hvis bare én af varerne er udelukket.
