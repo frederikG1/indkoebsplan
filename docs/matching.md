@@ -185,4 +185,22 @@ Hver runde er én ændring af `categories.json` → `npm run evaluate` → notat
 - "Booster" udelukker hele overskriften (1), se runde 1.
 - "Coop kylling" (1): " kylling " alene ville også ramme "kylling-brystfilet".
 
+### Holdout-måling (1. dec)
+
+`npm run evaluate:holdout` kørt én gang på den endelige taksonomi (commit ab59aaa). Taksonomien er ikke ændret bagefter.
+
+| | Precision | Recall | TP / FP / FN | Falske alarmer |
+|---|---|---|---|---|
+| Testsæt (endelig) | 100,0 % (95 %-KI 97,8–100) | 94,5 % (90,2–97,0) | 172 / 0 / 10 | 0 af 232 |
+| Holdout | 91,1 % (82,8–95,6) | 93,5 % (85,7–97,2) | 72 / 7 / 5 | 6 af 127 |
+
+Konfidensintervallerne er Wilson-intervaller. Recall holder: intervallerne overlapper. Precision falder: intervallerne overlapper ikke.
+
+**De 12 forkerte tilbud:**
+- Afledte varer, som ingen exclude dækker (5 FP): "pizzasnegle" (2), "færdig pastaret", "brownie med belgisk chokolade" og "kalkunbacon". Samme fejltype som gruppe B i fejlanalysen, men med nye ord.
+- Manglende ord eller ordstilling (5 FN): "flødeis", "flødehavarti", "laksestykke", "hel økologisk kylling" (ordet står mellem "hel" og "kylling") og "kyllingekød" i en opremsning med "hakket".
+- Grænsetilfælde (2 FP): "Mammen ost" (mærke og ost, typen fremgår ikke) og "røget skinke" ved siden af bacon (Skinkepålæg).
+
+**Vurdering af holdout.** Recall-ordene generaliserer godt, men exclude-listerne gør det ikke: de dækker de afledte varer, der var i testsættet, og ikke dem i en ny uge. 1 tilbud ud af 21 uden kategori får alligevel en (6 af 127). Holdout er kun 77 facit-par, så tallene er usikre (se intervallerne).
+
 **Vurdering.** 100 % precision på udviklingssættet betyder ikke, at matcheren er fejlfri. Ændringerne er lavet ud fra netop disse fejl, så tallene er stærkt optimistiske. Det ærlige tal er holdout-målingen i rapportfasen. De fleste ændringer er generelle regler (fx "tilberedte varer udelukkes"). Seks er dog lavet ud fra ét enkelt tilbud: "hapser", "hakkebøf", "ispralin", "chokopålæg", "booster" og "pebernødder". De nye ord er kun afprøvet på testsættet og på reviewets opdigtede overskrifter, ikke på andre ugers tilbud. Den største strukturelle begrænsning er, at en exclude gælder hele overskriften. Et tilbud med flere varer mister derfor en kategori, hvis bare én af varerne er udelukket.

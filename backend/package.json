@@ -22,6 +22,7 @@
     "seed-db": "tsx src/database/seed.ts",
     "seed-categories": "tsx src/database/seedCategories.ts",
     "evaluate": "tsx src/evaluation/evaluate.ts",
+    "evaluate:holdout": "tsx src/evaluation/evaluate.ts holdout",
     "import-offers": "tsx src/offers/importOffers.ts",
     "fetch-offers": "tsx src/offers/tjek/fetchTjek.ts",
     "fetch-stores": "tsx src/offers/tjek/fetchStores.ts",

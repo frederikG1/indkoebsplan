@@ -3,15 +3,20 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadCategories, matchCategories } from "../core/categories.ts";
 
-// Kører matchingen på testsættet og sammenligner med facit. Definitionerne står i docs/matching.md.
-// Kør: npm run evaluate
+// Kører matchingen på det valgte datasæt (testsæt eller holdout) og sammenligner med facit. Definitionerne står i docs/matching.md.
+// Kør: npm run evaluate (testsættet) eller npm run evaluate:holdout (kun én gang, efter sidste runde).
+const DATASETS = ["testset", "holdout"];
+const dataset = process.argv[2] ?? "testset";
+if (!DATASETS.includes(dataset)) {
+  throw new Error(`Ukendt datasæt "${dataset}". Brug ${DATASETS.join(" eller ")}.`);
+}
 const MIN_EXAMPLES = 5; // Precision/recall pr. kategori vises kun med mindst så mange facit-eksempler.
 
 type Counts = { tp: number; fp: number; fn: number };
 
 const categories = loadCategories();
 const categoryNames = new Set(categories.map((c) => c.name));
-const rows = readTestset();
+const rows = readDataset();
 
 const total: Counts = { tp: 0, fp: 0, fn: 0 };
 const perCategory = new Map<string, Counts>();
@@ -45,7 +50,7 @@ const shown = [...perCategory]
 
 console.log(
   [
-    `# Evaluering ${new Date().toISOString().slice(0, 10)}, commit ${commitInfo()}`,
+    `# Evaluering af ${dataset}.tsv ${new Date().toISOString().slice(0, 10)}, commit ${commitInfo()}`,
     "",
     `${rows.length} tilbud, ${total.tp + total.fn} facit-par.`,
     "",
@@ -73,9 +78,9 @@ console.log(
   ].join("\n"),
 );
 
-// Læser testset.tsv. Første linje er overskrifter. Kolonner: id, chain, heading, categories, note.
-function readTestset() {
-  const file = join(import.meta.dirname, "testset.tsv");
+// Læser testset.tsv eller holdout.tsv. Første linje er overskrifter. Kolonner: id, chain, heading, categories, note.
+function readDataset() {
+  const file = join(import.meta.dirname, `${dataset}.tsv`);
   const lines = readFileSync(file, "utf-8").split(/\r?\n/).slice(1).filter((l) => l !== "");
   return lines.map((line) => {
     const [id, , heading, categoriesCell] = line.split("\t");
@@ -83,7 +88,7 @@ function readTestset() {
     const expected = new Set(names[0] === "ingen" && names.length === 1 ? [] : names);
     for (const name of expected) {
       if (!categoryNames.has(name)) {
-        throw new Error(`Ukendt kategori "${name}" i testsættet (id ${id})`);
+        throw new Error(`Ukendt kategori "${name}" i ${dataset}.tsv (id ${id})`);
       }
     }
     return { heading, expected };
