@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildPlans, createPlans, type PlanItem } from "./plans.ts";
+import { buildPlans, createPlans, matchesBrand, type PlanItem } from "./plans.ts";
 
 const NETTO = 1;
 const REMA = 2;
@@ -65,8 +65,8 @@ test("createPlans finder butikker, planer og ekstra km", () => {
   const result = createPlans({
     location: { latitude: 0, longitude: 0 },
     items: [
-      { id: 1, name: "mælk", categoryId: 10, quantity: 1 },
-      { id: 2, name: "smør", categoryId: 20, quantity: 1 },
+      { id: 1, name: "mælk", categoryId: 10, quantity: 1, requiredBrand: null },
+      { id: 2, name: "smør", categoryId: 20, quantity: 1, requiredBrand: null },
     ],
     stores: [
       { id: 1, chainId: NETTO, chainName: "Kæde", name: "Netto", latitude: 0.01, longitude: 0 },
@@ -86,4 +86,70 @@ test("createPlans finder butikker, planer og ekstra km", () => {
   assert.deepEqual(result.plans.map((p) => p.totalCents), [2700, 2800, 700]);
   const km = result.plans.map((p) => Math.round(p.extraKm * 100) / 100);
   assert.deepEqual(km, [2.22, 0, -2.22]);
+});
+
+test("matchesBrand kræver mærket som helt ord, uanset store og små bogstaver", () => {
+  assert.equal(matchesBrand("Merrild Café 400 g", "merrild"), true);
+  assert.equal(matchesBrand("Gevalia kaffe", "Merrild"), false);
+  assert.equal(matchesBrand("BKIkaffe", "BKI"), false);
+  assert.equal(matchesBrand("Gevalia kaffe", null), true);
+  assert.equal(matchesBrand("Gevalia kaffe", "  "), true);
+  assert.equal(matchesBrand("Merrild kaffe", "MERRILD"), true);
+});
+
+test("matchesBrand håndterer mærker med flere ord og tegn", () => {
+  assert.equal(matchesBrand("Arla Lurpak smør 200 g", "Lurpak"), true);
+  assert.equal(matchesBrand("Lurpak smør 200 g", "Arla Lurpak"), false);
+  assert.equal(matchesBrand("Kaffe & Co 400g", "Kaffe & Co"), true);
+});
+
+// Kravet kommer fra request body, så det kan mangle eller have en forkert type.
+test("matchesBrand tæller ugyldige krav som intet krav", () => {
+  assert.equal(matchesBrand("Gevalia kaffe", undefined as unknown as null), true);
+  assert.equal(matchesBrand("Gevalia kaffe", 42 as unknown as null), true);
+  assert.equal(matchesBrand("Gevalia kaffe", "&"), true);
+});
+
+// Gevalia er billigst, men varen kræver Merrild, så kun Merrild-tilbuddet må bruges.
+test("createPlans bruger kun tilbud, der opfylder mærkekravet", () => {
+  const result = createPlans({
+    location: { latitude: 0, longitude: 0 },
+    items: [{ id: 1, name: "kaffe", categoryId: 30, quantity: 1, requiredBrand: "Merrild" }],
+    stores: [
+      { id: 1, chainId: NETTO, chainName: "Kæde", name: "Netto", latitude: 0.01, longitude: 0 },
+      { id: 2, chainId: REMA, chainName: "Kæde", name: "REMA", latitude: -0.01, longitude: 0 },
+    ],
+    offers: [
+      { offerId: 30, chainId: NETTO, productName: "Gevalia kaffe 400 g", priceCents: 3000, categoryId: 30 },
+      { offerId: 31, chainId: REMA, productName: "Merrild Café 400 g", priceCents: 4500, categoryId: 30 },
+    ],
+  });
+
+  const lines = result.plans.map((p) => p.lines[0]);
+  assert.ok(lines.every((line) => line.offerId === 31 || line.offerId === null));
+  assert.equal(result.plans[0].lines[0].offerId, 31);
+});
+
+// Ingen kaffe er fra Zoégas, så kaffen er "uden pris" i alle planer, mens mælken stadig købes.
+test("createPlans markerer en vare uden pris, når intet tilbud opfylder mærkekravet", () => {
+  const result = createPlans({
+    location: { latitude: 0, longitude: 0 },
+    items: [
+      { id: 1, name: "mælk", categoryId: 10, quantity: 1, requiredBrand: null },
+      { id: 2, name: "kaffe", categoryId: 30, quantity: 1, requiredBrand: "Zoégas" },
+    ],
+    stores: [
+      { id: 1, chainId: NETTO, chainName: "Kæde", name: "Netto", latitude: 0.01, longitude: 0 },
+    ],
+    offers: [
+      { offerId: 10, chainId: NETTO, productName: "Arla letmælk 1 l", priceCents: 1200, categoryId: 10 },
+      { offerId: 30, chainId: NETTO, productName: "Merrild Café 400 g", priceCents: 4500, categoryId: 30 },
+    ],
+  });
+
+  assert.ok(result.plans.length > 0);
+  for (const plan of result.plans) {
+    assert.equal(plan.lines.find((line) => line.itemId === 2)?.offerId, null);
+    assert.equal(plan.lines.find((line) => line.itemId === 1)?.offerId, 10);
+  }
 });

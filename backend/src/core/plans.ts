@@ -1,6 +1,7 @@
 import type { Plan, PlanLine, PlanWithKm } from "../../../shared/types.ts";
 import { type Coordinates, extraKm, MAX_STOPS } from "./distance.ts";
 import { type NearbyStore, nearestStorePerChain, type Store } from "./stores.ts";
+import { normalize } from "./categories.ts";
 
 // Beregner planer for 1–3 kæder ud fra listepunkter med matchede tilbud.
 // Reglerne står i docs/planlaegning.md, afsnit 4.
@@ -130,7 +131,19 @@ export type RequestItem = {
   name: string;
   categoryId: number;
   quantity: number;
+  requiredBrand: string | null; // fx "Merrild" (user story 2)
 };
+
+// true, hvis der intet krav er, eller mærket står som helt ord i produktnavnet.
+// Tjek har intet mærkefelt, så overskriften er det eneste sted, mærket står.
+// Kravet kommer fra request body, så alt andet end en tekst med bogstaver eller tal
+// (fx undefined, et tal eller "&") tæller som "intet krav".
+export function matchesBrand(productName: string, requiredBrand: string | null): boolean {
+  if (typeof requiredBrand !== "string") return true;
+  const brand = normalize(requiredBrand);
+  if (brand.trim() === "") return true;
+  return normalize(productName).includes(brand);
+}
 
 // Et gyldigt tilbud fra databasen med én af produktets kategorier.
 export type CategoryOffer = PlanOffer & { categoryId: number };
@@ -153,12 +166,16 @@ export function createPlans(input: CreatePlansInput): {
 } {
   const stores = nearestStorePerChain(input.location, input.stores, input.maxKm);
 
-  // Hvert listepunkt får de tilbud, der ligger i dets kategori.
+  // Hvert listepunkt får de tilbud, der ligger i dets kategori og opfylder mærkekravet.
   const planItems: PlanItem[] = input.items.map((item) => ({
     itemId: item.id,
     name: item.name,
     quantity: item.quantity,
-    offers: input.offers.filter((offer) => offer.categoryId === item.categoryId),
+    offers: input.offers.filter(
+      (offer) =>
+        offer.categoryId === item.categoryId &&
+        matchesBrand(offer.productName, item.requiredBrand),
+    ),
   }));
 
   const chainIds = stores.map((store) => store.chainId);
