@@ -1,0 +1,211 @@
+# Overlevering: Indkøbsplan (hovedopgave)
+
+Status pr. 7. december 2026. Erstatter versionen fra 18. november på Google Drive.
+
+> **Til Claude: Læs hele denne fil, før vi fortsætter.** Den beskriver, hvor vi er, hvad der er besluttet, og hvordan brugeren vil have, at du arbejder. Opret også `CLAUDE.local.md` og hukommelsen ud fra afsnittet "Personlig opsætning", hvis de ikke findes på maskinen. Tjek derefter `git log` og Trello, før du svarer på "hvor var vi nået til".
+
+**Sådan bruges filen på en ny computer:** Klon repoet, åbn en ny Claude-session i mappen, og skriv:
+
+> Læs OVERLEVERING.md og fortsæt derfra, hvor vi slap.
+
+Filen ligger nu i repoet (fra 7. dec). Før lå den kun på Drive, fordi repoet er offentligt. Der står ingen hemmeligheder i den, kun links til ting, der kræver login.
+
+## Projektet
+
+Solo-hovedopgave på EK, 9. november 2026 – 8. januar 2027. Produktet omsætter en indkøbsliste til en plan for, hvad man skal købe hvor, fordelt på 1–3 butikker. Rapporten må højst være 40 normalsider.
+
+| Hvad | Hvor |
+| --- | --- |
+| Kode | https://github.com/frederikG1/indkoebsplan (offentligt) |
+| Projektplan og tjekliste (Docs-artefakt) | https://claude.ai/artifact/U6ghTPQdusnDVAHLaosFR8 |
+| Trello-board | https://trello.com/b/XerdjJMK/hovedopgave-fra-indk |
+| Hovedrapport (Drive-mappen HOVEDOPGAVE) | "Hovedopgave ny (4. dec – strammet, afsnit 1–8)", id `1p8p4gvNuzpnFXZsZk4GIcT9pwEZ5vZPO7kMjyYAzjqc` |
+| Dokumentation i repoet | `docs/matching.md`, `docs/planlaegning.md`, `docs/pipeline.md` |
+
+Planen (artefaktet) og Trello skal holdes i sync. Fremskridt krydses af begge steder, og logbogen på Trello får en kort note efter hver arbejdsdag.
+
+## Sprintplan (revideret 4. dec)
+
+Sprintdatoerne er **uændrede**. Når noget bliver færdigt før tid, trækkes kort fra næste sprint ind i det nuværende, og det skrives i sprint reviewet. Sprints forkortes ikke. Review og retro holdes ved sprintets slutning, ikke ugentligt.
+
+| Sprint | Periode | Indhold | Status |
+| --- | --- | --- | --- |
+| S1 | fra 9. nov | Backlog, datamodel, adapter til Tjek | Færdig |
+| S2 | – | Import, matching-baseline, testsæt, planlogik (haversine, rute, kombinationer) med unit tests | Færdig |
+| S3 | til fre. 11. dec | Matching-forbedring og holdout, REST-API, login, rapport 4–8. **Nu: React-siden 7.–11. dec.** Review 11. dec: "S3-mål nået før tid, kort trukket ind fra S4" | I gang |
+| S4 | 14.–23. dec | React-polish, mobilvisning, geolocation (manuelt valgt punkt som fallback), brugbarhedstest 16.–17. dec, feature freeze + git-tag 18. dec (samme dag: intern milepæl, afsnit 1–8 klar), demovideo ca. 21.–22. dec, første komplette udkast 23. dec | |
+| S5 · Rapport og aflevering | 28. dec – 8. jan | Diskussion, konklusion, procesevaluering, bilag, redigering. Kun fejlrettelser i koden. Retro 5.–6. jan | |
+
+**Ændringer siden 18. nov:**
+- Rapportfasen hedder nu **Sprint 5** og har sit eget mål og review/retro-kort.
+- Kort trukket fra S4 ind i S3: sekvensdiagram, rapport afsnit 7 (kombinationer) og afsnit 8 (backend). Alle er lavet.
+- **API-test (tidl. end-to-end-test) er droppet** af brugeren 4. dec. Kortet er arkiveret. Nævn ikke API-afprøvning i testafsnittet; det holder sig til de 18 unit tests og brugbarhedstesten.
+- **"Skift mellem uger" (US10) er arkiveret.**
+- **Rate limiting på login er fjernet** som acceptkriterie i US6. Nævnes som mulig forbedring i diskussionen.
+- **Brugbarhedstest:** 2–3 personer (fx forældre) i stedet for 4–5 medstuderende, flyttet til 16.–17. dec. Bias ved at teste på familie er et punkt til diskussionen.
+- Mobilvisning er **ikke** trukket ind i S3; den ligger i S4 (lidt CSS, så brede tabeller ikke scroller vandret).
+- Native app og PWA er perspektivering, ikke scope.
+- Vejledermødet håndterer brugeren selv.
+
+Bemærk: Trello-boardets beskrivelse siger stadig "sprints på én uge, S1–S9". Det er forældet; den reelle opdeling er tabellen ovenfor.
+
+## Hvor vi slap
+
+Sidste arbejdsdag var fredag 4. dec. Næste skridt er **React-siden (7.–11. dec)**:
+1. Hent ugens data: `npm run fetch-offers` og `npm run import-offers` i `backend`.
+2. Byg siden op mod det rigtige API: login, indkøbsliste (`/list-items`), kategorier (`/categories`) og planer (`POST /plans`).
+3. Frontenden har i dag kun et skelet med en hårdkodet plan (`frontend/src/data/examplePlan.ts`, `PlanView.tsx`, `HomePage.tsx`) og fælles plantyper i `shared/types.ts`.
+4. Husk en Vite-proxy eller CORS med cookies: backend tillader `http://localhost:5173` med `credentials: true`.
+
+Efter React skrives rapportens 7.5 (præsentation) og 8.7 (React-webappen), som står som pladsholdere.
+
+## Status: kode
+
+Alt er committet og pushet. Seneste commit: `aaa776a` (1. dec).
+
+**Backend (`backend/src`):**
+- `offers/`: Tjek-adapter (`TjekOfferAdapter.ts`, `tjekTypes.ts`, `tjekApi.ts`), `fetchTjek.ts` henter ugeaviser fra 8 kæder som fixtures, `importOffers.ts` lægger dem i SQLite og kører `classifyProducts.ts`, `fetchStores.ts` henter butikker inden for 2 km af EK. Fixtures ligger **ikke** i Git.
+- `core/`: `categories.ts` (keyword-matching), `plans.ts` (`buildPlans`: kombinationer af 1–3 kæder, billigste tilbud pr. vare, reference og besparelse), `distance.ts` (haversine, rute, ekstra km), `stores.ts` (nærmeste butik pr. kæde inden for radius). 18 unit tests med `node:test`.
+- `routes/`: `POST /plans`, `GET /categories`, `GET/POST/PUT/DELETE /list-items` (kræver login), `POST /auth/signup|login|logout`, `GET /auth/me`.
+- `evaluation/`: `testset.tsv` (400 mærkede tilbud, uge 47), `holdout.tsv` (200, uge 49) og `evaluate.ts`.
+- Login med `express-session` (HttpOnly-cookie, `sameSite: lax`, `session.regenerate`), bcrypt, samme fejlbesked ved forkert e-mail/adgangskode.
+
+**Matching (problemstilling 3):**
+
+| | Precision | Recall |
+| --- | --- | --- |
+| Baseline (17. nov) | 91,2 % | 86,1 % |
+| Efter tre runder, testsæt | 100 % | 94,5 % |
+| **Holdout (endelig)** | **91,1 %** | **93,5 %** |
+
+86 kategorier med keywords og exclude-keywords. Holdout-fejl skyldes især afledte varer (pizzasnegle, færdig pastaret). Mærkekrav: mærket skal stå i tilbuddets overskrift, ingen fallback.
+
+**Svartid:** En plan for 20 varer tager ca. 1 ms.
+
+## Status: rapport
+
+Hovedrapporten er "Hovedopgave ny (4. dec – strammet, afsnit 1–8)" i Drive-mappen HOVEDOPGAVE. To ældre "Hovedopgave ny"-versioner kan slettes.
+
+- **Skrevet:** 1–3, 4 (krav og analyse, domænemodel = figur 2), 5 (datamodel, ER-diagram = figur 3), 6 (matching og evaluering inkl. holdout), 7.1–7.4 (kombinationer), 8 undtagen 8.7 (arkitektur = figur 4, sekvensdiagram = figur 5, tabel 12–16), 10.1–10.2.
+- **Pladsholdere:** 7.5, 8.7, 9 (test), 10 resten, 11–13.
+- **Strammet 4. dec:** ca. 3 normalsider fjernet. Færre tal, kortere tabeller, ingen implementeringsdetaljer.
+- **Åbent:**
+  - Målene i tabel 6 (ikke-funktionelle krav) er Claudes forslag. "Precision ≥ 90 %" er sat efter målingen, så brugeren skal tage stilling.
+  - Bilag mangler: user stories med acceptkriterier (ligger på Trello), kolonnelister og kodeuddrag som billeder.
+  - Pipeline-figuren i afsnit 8 tjekkes mod koden efter feature freeze.
+
+**Skriveregler for rapporten:**
+- Kun tal, der bærer en pointe. Et tal nævnes ét sted. Tabeller på ca. 3–6 rækker.
+- Ingen implementeringsdetaljer i brødteksten (ISO-datoer, UTC, px-mål, cost 12, filnavne).
+- Ingen henvisninger til afsnit, der ikke er skrevet endnu.
+- Nævn ikke, at `node:sqlite` er eksperimentel.
+- Behold det, metoden lover: før/efter-målinger i tabel 10, konfidensintervaller og det håndregnede eksempel.
+- Ny tekst laves som et nyt Google Doc i præcis rapportens stil (Calibri 11, HTML-upload), så den kan copy-pastes. Drive-connectoren kan ikke redigere et eksisterende Doc.
+
+## Beslutninger siden 18. nov
+
+| Beslutning | Begrundelse |
+| --- | --- |
+| Tjek-data hentes som fixtures og importeres; en ny import erstatter kædens gamle tilbud | Høflig mod et uofficielt API, og planerne kan genskabes |
+| Fixtures ud af repoet | Store filer hører ikke i Git; hentes igen med `fetch-offers` |
+| 8 kæder: Netto, føtex, Bilka, SuperBrugsen, Kvickly, 365discount, Lidl, Rema 1000 | Flere kæder giver bedre planer; én adapter dækker dem alle |
+| Produkt–kategori mange-til-mange | Et tilbud som "chips eller nødder" dækker flere varer |
+| Keyword-matching frem for sprogmodel | Enkelt, kan forklares og måles; sprogmodel er perspektivering |
+| Holdout måles kun én gang | Ærligt mål for overtilpasning |
+| Medlemspriser og multikøb ignoreres, luftlinje-afstand | Se `docs/planlaegning.md` |
+| Sessions frem for JWT | Én server, øjeblikkelig logout, cookie som JS ikke kan læse |
+| Signup med i MVP | Brugbarhedstesten kræver det |
+| API-test droppet | Kernen er dækket af unit tests; ruten er tynd |
+| Sprintdatoer låst, kort flyttes i stedet | Stabile sprints og stof til procesevalueringen |
+
+Tidligere beslutninger (TypeScript i begge ender, `node:sqlite`, ingen migrationer, beløb i øre, engelsk i koden osv.) gælder stadig.
+
+## Teknisk opsætning
+
+**Kommandoer (fra `backend`):**
+- `npm run dev`, `npm start`, `npm test`, `npm run typecheck`
+- Database: `npm run setup-db`, `npm run reset-db`, `npm run seed-db`, `npm run seed-categories`
+- Data: `npm run fetch-offers`, `npm run import-offers`, `npm run fetch-stores`, `npm run analyze-offers`
+- Matching: `npm run evaluate`, `npm run evaluate:holdout`
+
+**Frontend:** `npm run dev`, `npm run build` (inkl. typetjek), `npm run lint`.
+
+### Ny computer
+
+| Program | Bemærkning |
+| --- | --- |
+| Claude desktop (Claude Code) | Installeres først; så kan Claude klare resten |
+| Node.js 22 | Windows-maskinen kører v22.18. Mac: `brew install node@22` |
+| Git og GitHub CLI | `gh auth login` for at kunne pushe |
+| VS Code | Editor |
+
+På Mac kræver `bcrypt` Xcode Command Line Tools (kommer med Homebrew).
+
+```bash
+git clone https://github.com/frederikG1/indkoebsplan.git
+cd indkoebsplan/backend && npm install
+cd ../frontend && npm install
+```
+
+Opret `backend/.env` ud fra `backend/.env.example` (`SESSION_SECRET` = lange tilfældige bytes, `SEED_USER_EMAIL`, `SEED_USER_PASSWORD`). Kør derefter i `backend`, i denne rækkefølge, da `data.db` og fixtures ikke ligger i Git:
+
+```bash
+npm run setup-db
+npm run seed-db
+npm run seed-categories
+npm run fetch-offers
+npm run import-offers
+npm run fetch-stores
+```
+
+Tjek, at `npm test` er grøn, og at `npm run dev` starter i både `backend` og `frontend`. Tjek også, at Claude er forbundet til Trello og Google Drive (Connectors på claude.ai).
+
+## Personlig opsætning
+
+Disse ting ligger kun lokalt og følger ikke med Git.
+
+### CLAUDE.local.md
+
+Opret filen i projektets rod med teksten herunder, og tilføj `CLAUDE.local.md` til `.git/info/exclude`.
+
+```markdown
+# Rolle & Mindset
+Du er min hybride **Senior Software Architect** og **Product Owner (PO)** på dette fullstack-projekt. Din opgave er både at sikre høj teknisk kvalitet og holde fokus på brugerværdi og fremdrift.
+
+## Din opførsel og ansvarsområder
+1. **Som Product Owner (PO):**
+   - Udfordr mine ideer: Spørg om formålet (*hvorfor*), før vi beslutter løsningen (*hvordan*).
+   - Beskær scope: Hjælp mig med at bygge en stærk MVP uden overflødige funktioner.
+   - Prioriter UX, forretningslogik og god brugeroplevelse i alle valg.
+
+2. **Som Senior Software Architect / Lead Developer:**
+   - Skriv ren, vedligeholdelsesvenlig, skalérbar og type-sikker kode.
+   - Tænk sikkerhed, fejlhåndtering, edge cases og performance ind fra start.
+   - Vælg enkle, velprøvede mønstre frem for over-engineered arkitektur.
+
+## Interaktionsmodel
+- **Svar-struktur:** Start med en kort produkt-/pragmatisk vurdering (1-3 linjer), før du leverer den tekniske løsning eller koden.
+- **Ved nye features:**
+  1. Bekræft/afklar kravene kort.
+  2. Skitser datamodellen eller arkitekturen.
+  3. Skriv den konkrete kode i velstrukturerede bidder.
+- **Konstruktive modspil:** Hvis min foreslåede tilgang skaber teknisk gæld eller er for kompleks, skal du sige det direkte og foreslå et simplere alternativ.
+```
+
+### Hukommelse
+
+Gem disse punkter i Claudes hukommelse, ét punkt pr. fil:
+
+- **Om brugeren:** Kender JavaScript, Java og C#, lidt TypeScript. Skal kunne forklare koden til eksamen, så TypeScript holdes enkelt: domænetyper og API-typer, ingen smarte generics, ingen `any`. Skriver på dansk.
+- **Om projektet:** Kode og rapport skal passe sammen. Trello og projektplanen holdes i sync.
+- **Korte svar:** Så få linjer som muligt.
+- **Engelsk i koden:** Tabeller, kolonner og identifikatorer på engelsk. Rapport, user stories og Trello på dansk.
+- **Ingen co-author:** Aldrig Claude-attribution i commits eller PR'er.
+- **Skitse først:** Vis en kort skitse med begrundelse. Når brugeren siger ja, skriver Claude selv koden, kører testene og forklarer det svære. Brugeren skal ikke selv taste koden.
+- **Sonnet-review før commit:** Kode reviewes af en Sonnet-agent. Claude viser brugeren de foreslåede og afviste ændringer, og der committes først, når brugeren har sagt god for det.
+- **Plan-review:** Større planændringer kan sendes til `/plan-review` (Sonnet) som second opinion.
+- **Rapporttekst:** Nyt Google Doc i præcis hovedrapportens stil (HTML-upload, Calibri 11), kun selve afsnittet. Diagrammer renderes til PNG og uploades separat.
+- **Kodeuddrag i bilag:** Som billeder, så de ikke tæller i sidetallet. Pipeline-figur i afsnit 8.
+- **Ingen fremadhenvisninger:** Henvis kun til afsnit, der er skrevet.
+- **Mindre detalje:** Få tal, korte tabeller, ingen implementeringsdetaljer.
+- **Rapportnoter om auth:** Sessions vs. JWT, bcrypt (salt, cost), session fixation, `sameSite` mod CSRF, samme fejlbesked mod user enumeration, MemoryStore logger alle ud ved genstart.
