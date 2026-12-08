@@ -31,3 +31,11 @@ export function matchCategories(heading: string, categories: Category[]): string
     )
     .map((c) => c.name);
 }
+
+// Kategorien for et listepunkt. Står navnet præcis som en kategori ("Fløde"), bruges den.
+// Ellers den første, keyword-matchingen finder. null = varen kunne ikke genkendes.
+export function categoryForItem(name: string, categories: Category[]): string | null {
+  const exact = categories.find((c) => normalize(c.name) === normalize(name));
+  if (exact) return exact.name;
+  return matchCategories(name, categories)[0] ?? null;
+}

@@ -1,8 +1,23 @@
 import { Router } from "express";
 import db from "../database/connection.ts";
 import { isLoggedIn } from "../middleware/isLoggedIn.ts";
+import { categoryForItem, loadCategories } from "../core/categories.ts";
 
 const router = Router();
+const categories = loadCategories(); // læses én gang, når serveren starter
+
+// Kategoriens id ud fra varens navn. undefined = ikke genkendt.
+function findCategoryId(name: string): number | undefined {
+  const categoryName = categoryForItem(name, categories);
+  if (categoryName === null) return undefined;
+  const row = db.prepare("SELECT id FROM category WHERE name = ?").get(categoryName) as
+    | { id: number }
+    | undefined;
+  return row?.id;
+}
+
+const notRecognized = (name: string) =>
+  `"${name}" kunne ikke genkendes. Prøv et mere præcist navn, fx skiveost i stedet for ost.`;
 
 // Brugerens indkøbsliste.
 router.get("/list-items", isLoggedIn, (req, res) => {
@@ -22,9 +37,14 @@ router.get("/list-items", isLoggedIn, (req, res) => {
 // Tilføjer en vare til listen.
 router.post("/list-items", isLoggedIn, (req, res) => {
   const userId = req.session.userId!;
-  const { name, quantity, categoryId, requiredBrand } = req.body;
+  const { name, quantity, requiredBrand } = req.body;
   if (!name) {
     return res.status(400).send({ errorMessage: "name er påkrævet" });
+  }
+  // Kategorien findes ud fra navnet. Brugeren vælger den ikke selv.
+  const categoryId = findCategoryId(name);
+  if (categoryId === undefined) {
+    return res.status(400).send({ errorMessage: notRecognized(name) });
   }
 
   const item = db
@@ -36,7 +56,7 @@ router.post("/list-items", isLoggedIn, (req, res) => {
     )
     .get(
       userId,
-      categoryId ?? null,
+      categoryId,
       name,
       requiredBrand ?? null,
       quantity ?? 1,
@@ -47,9 +67,14 @@ router.post("/list-items", isLoggedIn, (req, res) => {
 // Retter en vare. Hele varen sendes med.
 router.put("/list-items/:id", isLoggedIn, (req, res) => {
   const userId = req.session.userId!;
-  const { name, quantity, categoryId, requiredBrand } = req.body;
+  const { name, quantity, requiredBrand } = req.body;
   if (!name) {
     return res.status(400).send({ errorMessage: "name er påkrævet" });
+  }
+  // Kategorien findes ud fra navnet. Brugeren vælger den ikke selv.
+  const categoryId = findCategoryId(name);
+  if (categoryId === undefined) {
+    return res.status(400).send({ errorMessage: notRecognized(name) });
   }
 
   const item = db
@@ -61,7 +86,7 @@ router.put("/list-items/:id", isLoggedIn, (req, res) => {
                  required_brand AS requiredBrand, quantity`,
     )
     .get(
-      categoryId ?? null,
+      categoryId,
       name,
       requiredBrand ?? null,
       quantity ?? 1,
