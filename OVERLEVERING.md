@@ -1,6 +1,6 @@
 # Overlevering: Indkøbsplan (hovedopgave)
 
-Status pr. 7. december 2026. Erstatter versionen fra 18. november på Google Drive.
+Status pr. 8. december 2026. Erstatter versionen fra 18. november på Google Drive.
 
 > **Til Claude: Læs hele denne fil, før vi fortsætter.** Den beskriver, hvor vi er, hvad der er besluttet, og hvordan brugeren vil have, at du arbejder. Opret også `CLAUDE.local.md` og hukommelsen ud fra afsnittet "Personlig opsætning", hvis de ikke findes på maskinen. Tjek derefter `git log` og Trello, før du svarer på "hvor var vi nået til".
 
@@ -32,14 +32,14 @@ Sprintdatoerne er **uændrede**. Når noget bliver færdigt før tid, trækkes k
 | --- | --- | --- | --- |
 | S1 | fra 9. nov | Backlog, datamodel, adapter til Tjek | Færdig |
 | S2 | – | Import, matching-baseline, testsæt, planlogik (haversine, rute, kombinationer) med unit tests | Færdig |
-| S3 | til fre. 11. dec | Matching-forbedring og holdout, REST-API, login, rapport 4–8. **Nu: React-siden 7.–11. dec.** Review 11. dec: "S3-mål nået før tid, kort trukket ind fra S4" | I gang |
+| S3 | til fre. 11. dec | Matching-forbedring og holdout, REST-API, login, rapport 4–8, simpel React-side (færdig 8. dec, autocomplete trukket ind fra S4). Review 11. dec: "S3-mål nået før tid, kort trukket ind fra S4" | I gang |
 | S4 | 14.–23. dec | React-polish, mobilvisning, geolocation (manuelt valgt punkt som fallback), brugbarhedstest 16.–17. dec, feature freeze + git-tag 18. dec (samme dag: intern milepæl, afsnit 1–8 klar), demovideo ca. 21.–22. dec, første komplette udkast 23. dec | |
 | S5 · Rapport og aflevering | 28. dec – 8. jan | Diskussion, konklusion, procesevaluering, bilag, redigering. Kun fejlrettelser i koden. Retro 5.–6. jan | |
 
 **Ændringer siden 18. nov:**
 - Rapportfasen hedder nu **Sprint 5** og har sit eget mål og review/retro-kort.
 - Kort trukket fra S4 ind i S3: sekvensdiagram, rapport afsnit 7 (kombinationer) og afsnit 8 (backend). Alle er lavet.
-- **API-test (tidl. end-to-end-test) er droppet** af brugeren 4. dec. Kortet er arkiveret. Nævn ikke API-afprøvning i testafsnittet; det holder sig til de 18 unit tests og brugbarhedstesten.
+- **API-test (tidl. end-to-end-test) er droppet** af brugeren 4. dec. Kortet er arkiveret. Nævn ikke API-afprøvning i testafsnittet; det holder sig til unit testene (19 pr. 8. dec) og brugbarhedstesten.
 - **"Skift mellem uger" (US10) er arkiveret.**
 - **Rate limiting på login er fjernet** som acceptkriterie i US6. Nævnes som mulig forbedring i diskussionen.
 - **Brugbarhedstest:** 2–3 personer (fx forældre) i stedet for 4–5 medstuderende, flyttet til 16.–17. dec. Bias ved at teste på familie er et punkt til diskussionen.
@@ -51,24 +51,31 @@ Bemærk: Trello-boardets beskrivelse siger stadig "sprints på én uge, S1–S9"
 
 ## Hvor vi slap
 
-Sidste arbejdsdag var fredag 4. dec. Næste skridt er **React-siden (7.–11. dec)**:
-1. Hent ugens data: `npm run fetch-offers` og `npm run import-offers` i `backend`.
-2. Byg siden op mod det rigtige API: login, indkøbsliste (`/list-items`), kategorier (`/categories`) og planer (`POST /plans`).
-3. Frontenden har i dag kun et skelet med en hårdkodet plan (`frontend/src/data/examplePlan.ts`, `PlanView.tsx`, `HomePage.tsx`) og fælles plantyper i `shared/types.ts`.
-4. Husk en Vite-proxy eller CORS med cookies: backend tillader `http://localhost:5173` med `credentials: true`.
+Sidste arbejdsdag var tirsdag 8. dec. React-siden er færdig og pushet (`3393a15`), kortet ligger i Done, og projektplanen er i sync med Trello.
 
-Efter React skrives rapportens 7.5 (præsentation) og 8.7 (React-webappen), som står som pladsholdere.
+Næste skridt:
+1. Rapportens 7.5 (præsentation) og 8.7 (React-webappen), som står som pladsholdere. Brug designvalgene fra 8. dec (se "Status: kode", frontend).
+2. Review og retro fredag 11. dec: "S3-mål nået før tid". Milepælen 11. dec kan krydses af på Trello.
+3. S4 fra 14. dec: indstillinger (antal butikker, maks. afstand), pænere planer, mobil, placering, brugbarhedstest 16.–17. dec.
+
+Hent ugens data før en demo (`npm run fetch-offers`, `import-offers`), da tilbuddene udløber ugentligt.
 
 ## Status: kode
 
-Alt er committet og pushet. Seneste commit: `aaa776a` (1. dec).
+Alt er committet og pushet. Seneste kode-commit: `3393a15` (8. dec).
 
 **Backend (`backend/src`):**
 - `offers/`: Tjek-adapter (`TjekOfferAdapter.ts`, `tjekTypes.ts`, `tjekApi.ts`), `fetchTjek.ts` henter ugeaviser fra 8 kæder som fixtures, `importOffers.ts` lægger dem i SQLite og kører `classifyProducts.ts`, `fetchStores.ts` henter butikker inden for 2 km af EK. Fixtures ligger **ikke** i Git.
-- `core/`: `categories.ts` (keyword-matching), `plans.ts` (`buildPlans`: kombinationer af 1–3 kæder, billigste tilbud pr. vare, reference og besparelse), `distance.ts` (haversine, rute, ekstra km), `stores.ts` (nærmeste butik pr. kæde inden for radius). 18 unit tests med `node:test`.
-- `routes/`: `POST /plans`, `GET /categories`, `GET/POST/PUT/DELETE /list-items` (kræver login), `POST /auth/signup|login|logout`, `GET /auth/me`.
+- `core/`: `categories.ts` (keyword-matching), `plans.ts` (`buildPlans`: kombinationer af 1–3 kæder, billigste tilbud pr. vare, reference og besparelse), `distance.ts` (haversine, rute, ekstra km), `stores.ts` (nærmeste butik pr. kæde inden for radius). `categoryForItem` i `categories.ts` finder et listepunkts kategori ud fra navnet: præcist kategorinavn først, ellers keyword-matchingen. 19 unit tests med `node:test`.
+- `routes/`: `POST /plans`, `GET /categories`, `GET/POST/PUT/DELETE /list-items` (kræver login), `POST /auth/signup|login|logout`, `GET /auth/me`. `POST/PUT /list-items` tager ikke `categoryId` fra klienten men finder den selv; ukendt varenavn giver 400 med en besked.
 - `evaluation/`: `testset.tsv` (400 mærkede tilbud, uge 47), `holdout.tsv` (200, uge 49) og `evaluate.ts`.
 - Login med `express-session` (HttpOnly-cookie, `sameSite: lax`, `session.regenerate`), bcrypt, samme fejlbesked ved forkert e-mail/adgangskode.
+
+**Frontend (`frontend/src`):** React 19 + Vite, ingen router eller state-bibliotek.
+- `api.ts`: alle kald til backend gennem én `send`-hjælper (`credentials: "include"`, kaster serverens `errorMessage`). Fast placering ved EK, dags dato i dansk tid.
+- `App.tsx` ejer login (`getMe` ved start). `HomePage.tsx`: liste, "Lav plan", de 3 bedste planer; listen hentes igen efter tilføj/slet.
+- `LoginForm.tsx`, `ShoppingList.tsx` (formularer med `FormData`, forslag med `<datalist>` af de 86 varenavne), `PlanView.tsx`, `index.css` (enkel styling inspireret af Goma og eTilbudsavis).
+- Ingen signup-UI og ingen "ret vare" (slet og tilføj). Produktbilleder findes ikke i Tjek-data; kædelogo er en mulig S4-ting.
 
 **Matching (problemstilling 3):**
 
@@ -87,7 +94,7 @@ Alt er committet og pushet. Seneste commit: `aaa776a` (1. dec).
 Hovedrapporten er "Hovedopgave ny (4. dec – strammet, afsnit 1–8)" i Drive-mappen HOVEDOPGAVE. To ældre "Hovedopgave ny"-versioner kan slettes.
 
 - **Skrevet:** 1–3, 4 (krav og analyse, domænemodel = figur 2), 5 (datamodel, ER-diagram = figur 3), 6 (matching og evaluering inkl. holdout), 7.1–7.4 (kombinationer), 8 undtagen 8.7 (arkitektur = figur 4, sekvensdiagram = figur 5, tabel 12–16), 10.1–10.2.
-- **Pladsholdere:** 7.5, 8.7, 9 (test), 10 resten, 11–13.
+- **Pladsholdere:** 7.5, 8.7, 9 (test), 10 resten, 11–13. Til 8.7: automatisk kategori i backend, datalist som autocomplete uden bibliotek (KISS), ét mønster i `api.ts` (DRY) og "serveren er sandheden" efter tilføj/slet.
 - **Strammet 4. dec:** ca. 3 normalsider fjernet. Færre tal, kortere tabeller, ingen implementeringsdetaljer.
 - **Åbent:**
   - Målene i tabel 6 (ikke-funktionelle krav) er Claudes forslag. "Precision ≥ 90 %" er sat efter målingen, så brugeren skal tage stilling.
@@ -117,6 +124,10 @@ Hovedrapporten er "Hovedopgave ny (4. dec – strammet, afsnit 1–8)" i Drive-m
 | Signup med i MVP | Brugbarhedstesten kræver det |
 | API-test droppet | Kernen er dækket af unit tests; ruten er tynd |
 | Sprintdatoer låst, kort flyttes i stedet | Stabile sprints og stof til procesevalueringen |
+| Brugeren vælger ikke kategori; backend finder den ud fra varenavnet | En dropdown med 86 punkter gav ingen mening for brugeren; matchingen står ét sted (DRY) |
+| Ukendt varenavn afvises i stedet for at gemmes uden kategori | En vare uden kategori kan aldrig komme med i en plan |
+| Keywords ændres ikke for korte varenavne | Holdout er målt én gang; datalisten dækker behovet |
+| `<datalist>` til forslag, ingen UI-biblioteker | Indbygget i browseren, kan forklares på én linje |
 
 Tidligere beslutninger (TypeScript i begge ender, `node:sqlite`, ingen migrationer, beløb i øre, engelsk i koden osv.) gælder stadig.
 
@@ -208,4 +219,5 @@ Gem disse punkter i Claudes hukommelse, ét punkt pr. fil:
 - **Kodeuddrag i bilag:** Som billeder, så de ikke tæller i sidetallet. Pipeline-figur i afsnit 8.
 - **Ingen fremadhenvisninger:** Henvis kun til afsnit, der er skrevet.
 - **Mindre detalje:** Få tal, korte tabeller, ingen implementeringsdetaljer.
+- **Rapportnoter om React (8.7):** Automatisk kategori, datalist uden bibliotek, ét mønster i `api.ts`, listen hentes igen efter ændringer.
 - **Rapportnoter om auth:** Sessions vs. JWT, bcrypt (salt, cost), session fixation, `sameSite` mod CSRF, samme fejlbesked mod user enumeration, MemoryStore logger alle ud ved genstart.
