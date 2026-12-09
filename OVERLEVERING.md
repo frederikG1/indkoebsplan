@@ -1,6 +1,6 @@
 # Overlevering: Indkøbsplan (hovedopgave)
 
-Status pr. 8. december 2026. Erstatter versionen fra 18. november på Google Drive.
+Status pr. 9. december 2026. Erstatter versionen fra 18. november på Google Drive.
 
 > **Til Claude: Læs hele denne fil, før vi fortsætter.** Den beskriver, hvor vi er, hvad der er besluttet, og hvordan brugeren vil have, at du arbejder. Opret også `CLAUDE.local.md` og hukommelsen ud fra afsnittet "Personlig opsætning", hvis de ikke findes på maskinen. Tjek derefter `git log` og Trello, før du svarer på "hvor var vi nået til".
 
@@ -51,12 +51,15 @@ Bemærk: Trello-boardets beskrivelse siger stadig "sprints på én uge, S1–S9"
 
 ## Hvor vi slap
 
-Sidste arbejdsdag var tirsdag 8. dec. React-siden er færdig og pushet (`3393a15`), kortet ligger i Done, og projektplanen er i sync med Trello.
+Status 9. dec: Al kode i S3 er færdig og pushet (`3393a15`). Vejledermødet er ikke i denne uge, så kortet er fjernet fra S3.
 
-Næste skridt:
+**Det, der mangler, før S3 er afsluttet (fre. 11. dec):**
+1. **Ryd op på Trello:** Kortene "Diagrammer: ER og sekvens", "Rapport: kombinationer (afsnit 7)" og "Rapport: arkitektur og implementering (afsnit 8)" ligger stadig i Backlog, men ifølge "Status: rapport" er deres S3-del skrevet. Tjek det i rapporten, og flyt dem til Done. Kortene i Done mangler også flueben ved forfaldsdatoen, fx "Simpel React-side".
+2. **Review og retro fredag 11. dec:** "S3-mål nået før tid, kort trukket ind fra S4". Kryds derefter milepælen 11. dec af på Trello.
+
+**Derefter (S4 fra 14. dec):**
 1. Rapportens 7.5 (præsentation) og 8.7 (React-webappen), som står som pladsholdere. Brug designvalgene fra 8. dec (se "Status: kode", frontend).
-2. Review og retro fredag 11. dec: "S3-mål nået før tid". Milepælen 11. dec kan krydses af på Trello.
-3. S4 fra 14. dec: indstillinger (antal butikker, maks. afstand), pænere planer, mobil, placering, brugbarhedstest 16.–17. dec.
+2. Indstillinger (antal butikker, maks. afstand), pænere planer, mobil, placering og brugbarhedstest 16.–17. dec.
 
 Hent ugens data før en demo (`npm run fetch-offers`, `import-offers`), da tilbuddene udløber ugentligt.
 
