@@ -54,8 +54,9 @@ Bemærk: Trello-boardets beskrivelse siger stadig "sprints på én uge, S1–S9"
 Status 9. dec: Al kode i S3 er færdig og pushet (`3393a15`). Vejledermødet er ikke i denne uge, så kortet er fjernet fra S3.
 
 **Det, der mangler, før S3 er afsluttet (fre. 11. dec):**
-1. **Ryd op på Trello:** Kortene "Diagrammer: ER og sekvens", "Rapport: kombinationer (afsnit 7)" og "Rapport: arkitektur og implementering (afsnit 8)" ligger stadig i Backlog, men ifølge "Status: rapport" er deres S3-del skrevet. Tjek det i rapporten, og flyt dem til Done. Kortene i Done mangler også flueben ved forfaldsdatoen, fx "Simpel React-side".
-2. **Review og retro fredag 11. dec:** "S3-mål nået før tid, kort trukket ind fra S4". Kryds derefter milepælen 11. dec af på Trello.
+1. **Review og retro fredag 11. dec:** "S3-mål nået før tid, kort trukket ind fra S4". Kryds derefter milepælen 11. dec af på Trello.
+
+Alt andet i S3 er lavet. Det blev tjekket i rapporten 9. dec, og de tre kort ligger nu i Done. **Lav ikke diagrammerne igen.** Figur 2–5 (domænemodel, ER, arkitektur og sekvens for `POST /plans`) står i rapporten og ligger som PNG på Drive fra 4. dec (`domaenemodel.png`, `er-diagram.png`, `arkitektur.png`, `sekvens.png`). Det samme gælder 7.1–7.4 og 8.1–8.6. Det eneste, der skal tilbage til arkitekturfiguren, er et tjek mod koden efter feature freeze 18. dec.
 
 **Derefter (S4 fra 14. dec):**
 1. Rapportens 7.5 (præsentation) og 8.7 (React-webappen), som står som pladsholdere. Brug designvalgene fra 8. dec (se "Status: kode", frontend).
