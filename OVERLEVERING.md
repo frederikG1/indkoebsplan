@@ -70,15 +70,15 @@ Alt er committet og pushet. Seneste kode-commit: `3393a15` (8. dec).
 **Backend (`backend/src`):**
 - `offers/`: Tjek-adapter (`TjekOfferAdapter.ts`, `tjekTypes.ts`, `tjekApi.ts`), `fetchTjek.ts` henter hele ugeavisen fra 8 kæder som fixtures (100 pr. kald med offset), `importOffers.ts` lægger dem i SQLite og kører `classifyProducts.ts`, `fetchStores.ts` henter butikker inden for 2 km af EK. Fixtures ligger **ikke** i Git.
 - `core/`: `categories.ts` (keyword-matching), `plans.ts` (`buildPlans`: kombinationer af 1–3 kæder, billigste tilbud pr. vare, reference og besparelse), `distance.ts` (haversine, rute, ekstra km), `stores.ts` (nærmeste butik pr. kæde inden for radius). `categoryForItem` i `categories.ts` finder et listepunkts kategori ud fra navnet: præcist kategorinavn først, ellers keyword-matchingen. 19 unit tests med `node:test`.
-- `routes/`: `POST /plans`, `GET /categories`, `GET/POST/PUT/DELETE /list-items` (kræver login), `POST /auth/signup|login|logout`, `GET /auth/me`. `POST/PUT /list-items` tager ikke `categoryId` fra klienten men finder den selv; ukendt varenavn giver 400 med en besked.
+- `routes/`: `POST /plans`, `GET /categories`, `GET/POST/DELETE /list-items` (kræver login), `GET /list-items/category?name=` (åben, til gæster), `POST /auth/signup|login|logout`, `GET /auth/me`. `POST /list-items` tager ikke `categoryId` fra klienten men finder den selv; ukendt varenavn giver 400 med en besked. Ingen PUT: "ret vare" er slet og tilføj.
 - `evaluation/`: `testset.tsv` (400 mærkede tilbud, uge 47), `holdout.tsv` (200, uge 49) og `evaluate.ts`.
 - Login med `express-session` (HttpOnly-cookie, `sameSite: lax`, `session.regenerate`), bcrypt, samme fejlbesked ved forkert e-mail/adgangskode.
 
 **Frontend (`frontend/src`):** React 19 + Vite, ingen router eller state-bibliotek.
 - `api.ts`: alle kald til backend gennem én `send`-hjælper (`credentials: "include"`, kaster serverens `errorMessage`). Fast placering ved EK, dags dato i dansk tid.
-- `App.tsx` ejer login (`getMe` ved start). `HomePage.tsx`: liste, "Lav plan", de 3 bedste planer; listen hentes igen efter tilføj/slet.
-- `LoginForm.tsx`, `ShoppingList.tsx` (formularer med `FormData`, forslag med `<datalist>` af de 86 varenavne), `PlanView.tsx`, `index.css` (enkel styling inspireret af Goma og eTilbudsavis).
-- Ingen signup-UI og ingen "ret vare" (slet og tilføj). Produktbilleder findes ikke i Tjek-data; kædelogo er en mulig S4-ting.
+- `App.tsx` ejer login (`getMe` ved start) og viser altid forsiden. `HomePage.tsx`: topbar, liste i siden, "Op til [2] butikker inden for [5] km", de 3 bedste planer som kort. Gæster har listen i state (negative id'er); ved login gemmes den på serveren.
+- `LoginForm.tsx` (login og opret konto), `ShoppingList.tsx` (formularer med `FormData`, forslag med `<datalist>` af de 86 varenavne), `PlanView.tsx`, `index.css`.
+- Ingen "ret vare" (slet og tilføj). Produktbilleder findes ikke i Tjek-data; kædelogo er en mulig S4-ting.
 
 **Matching (problemstilling 3):**
 

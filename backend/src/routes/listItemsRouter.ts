@@ -35,8 +35,7 @@ router.get("/list-items", isLoggedIn, (req, res) => {
   const userId = req.session.userId!;
   const items = db
     .prepare(
-      `SELECT id, user_id AS userId, category_id AS categoryId, name,
-              required_brand AS requiredBrand, quantity
+      `SELECT id, category_id AS categoryId, name, required_brand AS requiredBrand, quantity
        FROM list_item
        WHERE user_id = ?
        ORDER BY id`,
@@ -62,8 +61,7 @@ router.post("/list-items", isLoggedIn, (req, res) => {
     .prepare(
       `INSERT INTO list_item (user_id, category_id, name, required_brand, quantity)
        VALUES (?, ?, ?, ?, ?)
-       RETURNING id, user_id AS userId, category_id AS categoryId, name,
-                 required_brand AS requiredBrand, quantity`,
+       RETURNING id, category_id AS categoryId, name, required_brand AS requiredBrand, quantity`,
     )
     .get(
       userId,
@@ -73,41 +71,6 @@ router.post("/list-items", isLoggedIn, (req, res) => {
       quantity ?? 1,
     );
   res.status(201).send(item);
-});
-
-// Retter en vare. Hele varen sendes med.
-router.put("/list-items/:id", isLoggedIn, (req, res) => {
-  const userId = req.session.userId!;
-  const { name, quantity, requiredBrand } = req.body;
-  if (!name) {
-    return res.status(400).send({ errorMessage: "name er påkrævet" });
-  }
-  // Kategorien findes ud fra navnet. Brugeren vælger den ikke selv.
-  const categoryId = findCategoryId(name);
-  if (categoryId === undefined) {
-    return res.status(400).send({ errorMessage: notRecognized(name) });
-  }
-
-  const item = db
-    .prepare(
-      `UPDATE list_item
-       SET category_id = ?, name = ?, required_brand = ?, quantity = ?
-       WHERE id = ? AND user_id = ?
-       RETURNING id, user_id AS userId, category_id AS categoryId, name,
-                 required_brand AS requiredBrand, quantity`,
-    )
-    .get(
-      categoryId,
-      name,
-      requiredBrand ?? null,
-      quantity ?? 1,
-      Number(req.params.id),
-      userId,
-    );
-  if (!item) {
-    return res.status(404).send({ errorMessage: "Varen findes ikke" });
-  }
-  res.send(item);
 });
 
 // Sletter en vare.

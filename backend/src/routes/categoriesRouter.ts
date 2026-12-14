@@ -3,7 +3,7 @@ import db from "../database/connection.ts";
 
 const router = Router();
 
-// Alle kategorier, så frontenden kan vælge en vares categoryId til POST /plans.
+// Alle kategorier. Frontenden bruger navnene som forslag, når man skriver en vare.
 router.get("/categories", (req, res) => {
   const categories = db.prepare("SELECT id, name FROM category ORDER BY name").all();
   res.send(categories);

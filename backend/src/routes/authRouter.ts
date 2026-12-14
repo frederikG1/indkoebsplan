@@ -1,6 +1,7 @@
 import { Router } from "express";
 import bcrypt from "bcrypt";
 import db from "../database/connection.ts";
+import { isLoggedIn } from "../middleware/isLoggedIn.ts";
 
 // Fortæller TypeScript, at sessionen kan indeholde userId.
 declare module "express-session" {
@@ -74,14 +75,11 @@ router.post("/auth/logout", (req, res, next) => {
 });
 
 // Den indloggede bruger, så frontenden kan se, om man er logget ind.
-router.get("/auth/me", (req, res) => {
-  if (!req.session.userId) {
-    return res.status(401).send({ errorMessage: "Ikke logget ind" });
-  }
-
+router.get("/auth/me", isLoggedIn, (req, res) => {
   const user = db
     .prepare("SELECT id, username, email FROM user WHERE id = ?")
-    .get(req.session.userId);
+    .get(req.session.userId!); // isLoggedIn har sikret, at userId findes
+  // En slettet bruger kan stadig have en gammel session.
   if (!user) {
     return res.status(401).send({ errorMessage: "Ikke logget ind" });
   }

@@ -41,16 +41,15 @@ const HomePage = ({ user, onLogin, onLogout }: HomePageProps) => {
   async function handleAdd(item: NewListItem): Promise<boolean> {
     setError("");
     try {
+      let newItem: ListItem;
       if (user) {
-        await addListItem(item);
-        setItems(await getListItems()); // hent listen igen: serveren har altid den rigtige
+        newItem = await addListItem(item); // serveren gemmer varen og sender den tilbage
       } else {
         // Gæst: backend finder kategorien, men varen gemmes kun i browseren.
-        const categoryId = await matchCategory(item.name);
-        const guestItem: ListItem = { ...item, id: nextGuestId.current--, userId: 0, categoryId };
-        // prev = listen, som den er nu, også hvis man har trykket Tilføj to gange hurtigt.
-        setItems((prev) => [...prev, guestItem]);
+        newItem = { ...item, id: nextGuestId.current--, categoryId: await matchCategory(item.name) };
       }
+      // prev = listen, som den er nu, også hvis man har trykket Tilføj to gange hurtigt.
+      setItems((prev) => [...prev, newItem]);
       setResult(null); // den gamle plan passer ikke længere til listen
       return true;
     } catch (err) {
@@ -62,12 +61,8 @@ const HomePage = ({ user, onLogin, onLogout }: HomePageProps) => {
   async function handleDelete(id: number) {
     setError("");
     try {
-      if (user) {
-        await deleteListItem(id);
-        setItems(await getListItems());
-      } else {
-        setItems(items.filter((item) => item.id !== id));
-      }
+      if (user) await deleteListItem(id); // gæstens varer findes kun i browseren
+      setItems((prev) => prev.filter((item) => item.id !== id));
       setResult(null);
     } catch (err) {
       setError((err as Error).message);

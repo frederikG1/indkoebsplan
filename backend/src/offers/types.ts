@@ -1,5 +1,5 @@
-// Vores eget tilbudsformat. Alle kilder (lige nu kun Tjek) oversættes til denne type,
-// så resten af appen aldrig afhænger af en kildes feltnavne.
+// Vores eget tilbudsformat. Tjeks data oversættes til denne type,
+// så resten af appen ikke afhænger af Tjeks feltnavne.
 export type Offer = {
   chainName: string;
   chainDescription: string;
