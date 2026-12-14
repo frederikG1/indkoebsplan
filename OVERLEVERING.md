@@ -1,6 +1,6 @@
 # Overlevering: Indkøbsplan (hovedopgave)
 
-Status pr. 9. december 2026. Erstatter versionen fra 18. november på Google Drive.
+Status pr. 14. december 2026. Erstatter versionen fra 18. november på Google Drive.
 
 > **Til Claude: Læs hele denne fil, før vi fortsætter.** Den beskriver, hvor vi er, hvad der er besluttet, og hvordan brugeren vil have, at du arbejder. Opret også `CLAUDE.local.md` og hukommelsen ud fra afsnittet "Personlig opsætning", hvis de ikke findes på maskinen. Tjek derefter `git log` og Trello, før du svarer på "hvor var vi nået til".
 
@@ -19,7 +19,7 @@ Solo-hovedopgave på EK, 9. november 2026 – 8. januar 2027. Produktet omsætte
 | Kode | https://github.com/frederikG1/indkoebsplan (offentligt) |
 | Projektplan og tjekliste (Docs-artefakt) | https://claude.ai/artifact/U6ghTPQdusnDVAHLaosFR8 |
 | Trello-board | https://trello.com/b/XerdjJMK/hovedopgave-fra-indk |
-| Hovedrapport (Drive-mappen HOVEDOPGAVE) | "Hovedopgave ny (4. dec – strammet, afsnit 1–8)", id `1p8p4gvNuzpnFXZsZk4GIcT9pwEZ5vZPO7kMjyYAzjqc` |
+| Hovedrapport (Drive-mappen HOVEDOPGAVE) | "Hovedopgave ny (14. dec – med 10.3 og rettet kategori i afsnit 6)", id `17M5k7_jCaPaARKOnCo4sR3oDhGnu9RVgJRpmQ3AeqPM` |
 | Dokumentation i repoet | `docs/matching.md`, `docs/planlaegning.md`, `docs/pipeline.md` |
 
 Planen (artefaktet) og Trello skal holdes i sync. Fremskridt krydses af begge steder, og logbogen på Trello får en kort note efter hver arbejdsdag.
@@ -32,7 +32,7 @@ Sprintdatoerne er **uændrede**. Når noget bliver færdigt før tid, trækkes k
 | --- | --- | --- | --- |
 | S1 | fra 9. nov | Backlog, datamodel, adapter til Tjek | Færdig |
 | S2 | – | Import, matching-baseline, testsæt, planlogik (haversine, rute, kombinationer) med unit tests | Færdig |
-| S3 | til fre. 11. dec | Matching-forbedring og holdout, REST-API, login, rapport 4–8, simpel React-side (færdig 8. dec, autocomplete trukket ind fra S4). Review 11. dec: "S3-mål nået før tid, kort trukket ind fra S4" | I gang |
+| S3 | til fre. 11. dec | Matching-forbedring og holdout, REST-API, login, rapport 4–8, simpel React-side (færdig 8. dec, autocomplete trukket ind fra S4). Review og retro holdt 14. dec (glemt fredag) | Færdig |
 | S4 | 14.–23. dec | React-polish, mobilvisning, geolocation (manuelt valgt punkt som fallback), brugbarhedstest 16.–17. dec, feature freeze + git-tag 18. dec (samme dag: intern milepæl, afsnit 1–8 klar), demovideo ca. 21.–22. dec, første komplette udkast 23. dec | |
 | S5 · Rapport og aflevering | 28. dec – 8. jan | Diskussion, konklusion, procesevaluering, bilag, redigering. Kun fejlrettelser i koden. Retro 5.–6. jan | |
 
@@ -51,12 +51,11 @@ Bemærk: Trello-boardets beskrivelse siger stadig "sprints på én uge, S1–S9"
 
 ## Hvor vi slap
 
-Status 9. dec: Al kode i S3 er færdig og pushet (`3393a15`). Vejledermødet er ikke i denne uge, så kortet er fjernet fra S3.
+Status 14. dec: Sprint 3 er lukket. Review og retro blev glemt fredag og holdt mandag 14. dec; afsnit 10.3 står i rapporten. Milepælen 11. dec og alle S3-kort er krydset af på Trello og i projektplanen, og logbogen har en note for 14. dec.
 
-**Det, der mangler, før S3 er afsluttet (fre. 11. dec):**
-1. **Review og retro fredag 11. dec:** "S3-mål nået før tid, kort trukket ind fra S4". Kryds derefter milepælen 11. dec af på Trello.
+**Lav ikke diagrammerne igen.** Figur 2–5 (domænemodel, ER, arkitektur og sekvens for `POST /plans`) står i rapporten og ligger som PNG på Drive fra 4. dec (`domaenemodel.png`, `er-diagram.png`, `arkitektur.png`, `sekvens.png`). Det samme gælder 7.1–7.4 og 8.1–8.6. Arkitekturfiguren skal kun tjekkes mod koden efter feature freeze 18. dec.
 
-Alt andet i S3 er lavet. Det blev tjekket i rapporten 9. dec, og de tre kort ligger nu i Done. **Lav ikke diagrammerne igen.** Figur 2–5 (domænemodel, ER, arkitektur og sekvens for `POST /plans`) står i rapporten og ligger som PNG på Drive fra 4. dec (`domaenemodel.png`, `er-diagram.png`, `arkitektur.png`, `sekvens.png`). Det samme gælder 7.1–7.4 og 8.1–8.6. Det eneste, der skal tilbage til arkitekturfiguren, er et tjek mod koden efter feature freeze 18. dec.
+**Overvejes nu (ikke besluttet):** Hent alle tilbud pr. avis i stedet for de første 100. Tjek giver højst 100 pr. kald, men `offset` virker (testet 14. dec: Netto 100 + 80 uden overlap). Ugeaviserne har 65–426 tilbud, ca. 1.700 i alt mod 800 i dag. Det ændrer ikke testsæt og holdout (egne TSV-filer), men rapportens tal om datamængden skal rettes. Formålet er flere varer med pris og en mere realistisk 7.4 med en større familieliste. 7.3 forbliver lille, fordi den skal kunne regnes i hånden.
 
 **Derefter (S4 fra 14. dec):**
 1. Rapportens 7.5 (præsentation) og 8.7 (React-webappen), som står som pladsholdere. Brug designvalgene fra 8. dec (se "Status: kode", frontend).
@@ -95,15 +94,17 @@ Alt er committet og pushet. Seneste kode-commit: `3393a15` (8. dec).
 
 ## Status: rapport
 
-Hovedrapporten er "Hovedopgave ny (4. dec – strammet, afsnit 1–8)" i Drive-mappen HOVEDOPGAVE. To ældre "Hovedopgave ny"-versioner kan slettes.
+Hovedrapporten er "Hovedopgave ny (14. dec – med 10.3 og rettet kategori i afsnit 6)" i Drive-mappen HOVEDOPGAVE. Den er lavet som docx-kopi af 4. dec-versionen med brugerens egne rettelser, så figurer og tabeller er med. Ældre "Hovedopgave ny"-versioner kan slettes.
 
-- **Skrevet:** 1–3, 4 (krav og analyse, domænemodel = figur 2), 5 (datamodel, ER-diagram = figur 3), 6 (matching og evaluering inkl. holdout), 7.1–7.4 (kombinationer), 8 undtagen 8.7 (arkitektur = figur 4, sekvensdiagram = figur 5, tabel 12–16), 10.1–10.2.
+- **Skrevet:** 1–3, 4 (krav og analyse, domænemodel = figur 2), 5 (datamodel, ER-diagram = figur 3), 6 (matching og evaluering inkl. holdout), 7.1–7.4 (kombinationer), 8 undtagen 8.7 (arkitektur = figur 4, sekvensdiagram = figur 5, tabel 12–16), 10.1–10.3. Afsnit 6 og 6.8 er rettet 14. dec: brugeren skriver varens navn, og systemet finder kategorien (ikke længere "brugeren vælger en kategori").
 - **Pladsholdere:** 7.5, 8.7, 9 (test), 10 resten, 11–13. Til 8.7: automatisk kategori i backend, datalist som autocomplete uden bibliotek (KISS), ét mønster i `api.ts` (DRY) og "serveren er sandheden" efter tilføj/slet.
 - **Strammet 4. dec:** ca. 3 normalsider fjernet. Færre tal, kortere tabeller, ingen implementeringsdetaljer.
 - **Åbent:**
   - Målene i tabel 6 (ikke-funktionelle krav) er Claudes forslag. "Precision ≥ 90 %" er sat efter målingen, så brugeren skal tage stilling.
   - Bilag mangler: user stories med acceptkriterier (ligger på Trello), kolonnelister og kodeuddrag som billeder.
   - Pipeline-figuren i afsnit 8 tjekkes mod koden efter feature freeze.
+  - Overskriften på 10.2 siger "matching v1"; brugeren omdøber den selv (fx "Data og baseline-matching"). 10.3 hedder "Bedre matching og planer".
+  - 7.3 siger "18 unit tests"; der er 19.
 
 **Skriveregler for rapporten:**
 - Kun tal, der bærer en pointe. Et tal nævnes ét sted. Tabeller på ca. 3–6 rækker.
@@ -112,6 +113,7 @@ Hovedrapporten er "Hovedopgave ny (4. dec – strammet, afsnit 1–8)" i Drive-m
 - Nævn ikke, at `node:sqlite` er eksperimentel.
 - Behold det, metoden lover: før/efter-målinger i tabel 10, konfidensintervaller og det håndregnede eksempel.
 - Ny tekst laves som et nyt Google Doc i præcis rapportens stil (Calibri 11, HTML-upload), så den kan copy-pastes. Drive-connectoren kan ikke redigere et eksisterende Doc.
+- Rettelser i hele rapporten: eksportér den som docx, ret teksten i `word/document.xml`, og upload den som en ny fil. Sammenlign bagefter afsnit, figurer og tabeller med originalen.
 
 ## Beslutninger siden 18. nov
 
