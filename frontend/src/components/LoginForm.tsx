@@ -33,7 +33,14 @@ const LoginForm = ({ onLogin, onCancel }: LoginFormProps) => {
       <form onSubmit={handleSubmit}>
         {mode === "signup" && <input name="username" placeholder="Brugernavn" required />}
         <input name="email" type="email" placeholder="Email" required />
-        <input name="password" type="password" placeholder="Password" minLength={8} required />
+        {/* Kravet om 8 tegn gælder kun nye konti, ligesom i backend. */}
+        <input
+          name="password"
+          type="password"
+          placeholder="Password"
+          minLength={mode === "signup" ? 8 : undefined}
+          required
+        />
         <button type="submit">{mode === "login" ? "Log ind" : "Opret konto"}</button>
         <button type="button" className="secondary" onClick={onCancel}>Tilbage</button>
       </form>
