@@ -19,7 +19,7 @@ Solo-hovedopgave på EK, 9. november 2026 – 8. januar 2027. Produktet omsætte
 | Kode | https://github.com/frederikG1/indkoebsplan (offentligt) |
 | Projektplan og tjekliste (Docs-artefakt) | https://claude.ai/artifact/U6ghTPQdusnDVAHLaosFR8 |
 | Trello-board | https://trello.com/b/XerdjJMK/hovedopgave-fra-indk |
-| Hovedrapport (Drive-mappen HOVEDOPGAVE) | "Hovedopgave NYESTE (14. dec – alle tilbud, ny 7.4 med 25 varer)", id `18LyxF0yE1NV6Xb_c0QsD69yKK-2XVvu5mMOfBxNgTUw` |
+| Hovedrapport (Drive-mappen HOVEDOPGAVE) | "Hovedopgave NYESTE (14. dec – alle tilbud, ny 7.4 med 25 varer)", id `1R3_9yK940cgC_aH78fi4R4tSJlaP4XqDTSeA3dbnTXc` |
 | Dokumentation i repoet | `docs/matching.md`, `docs/planlaegning.md`, `docs/pipeline.md` |
 
 Planen (artefaktet) og Trello skal holdes i sync. Fremskridt krydses af begge steder, og logbogen på Trello får en kort note efter hver arbejdsdag.
