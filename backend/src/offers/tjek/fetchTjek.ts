@@ -4,7 +4,7 @@ import { DEALER_IDS, TJEK_API } from "./tjekApi.ts";
 
 // Henter hver kædes aktuelle ugeavis fra Tjek og gemmer tilbuddene som fixtures.
 // Kør: npm run fetch-offers
-const MAX_OFFERS = 100; // Tjek giver højst 100 pr. kald
+const PAGE_SIZE = 100; // Tjek giver højst 100 pr. kald, så avisen hentes side for side
 
 type TjekCatalog = {
   id: string;
@@ -25,14 +25,26 @@ for (const [slug, dealerId] of Object.entries(DEALER_IDS)) {
     continue;
   }
 
-  const offers = await getJson<Record<string, unknown>[]>(
-    `/offers?catalog_ids=${catalog.id}&limit=${MAX_OFFERS}`,
-  );
+  const offers = await getAllOffers(catalog);
   // Billeder og branding fylder det meste af filen og bruges ikke.
   const slim = offers.map(({ images, branding, ...rest }) => rest);
 
   writeFileSync(join(fixturesDir, `${slug}.json`), JSON.stringify(slim, null, 2));
   console.log(`${slug}: ${slim.length} af ${catalog.offer_count} tilbud fra "${catalog.label}"`);
+}
+
+// Alle tilbud i avisen. Stopper ved en side med under PAGE_SIZE tilbud, eller når
+// avisens antal er nået, så et API, der ignorerer offset, ikke giver en uendelig løkke.
+async function getAllOffers(catalog: TjekCatalog): Promise<Record<string, unknown>[]> {
+  const offers: Record<string, unknown>[] = [];
+  for (let offset = 0; offset < catalog.offer_count; offset += PAGE_SIZE) {
+    const page = await getJson<Record<string, unknown>[]>(
+      `/offers?catalog_ids=${catalog.id}&limit=${PAGE_SIZE}&offset=${offset}`,
+    );
+    offers.push(...page);
+    if (page.length < PAGE_SIZE) break;
+  }
+  return offers;
 }
 
 // En kæde har flere aviser samtidig (nonfood, legetøj, skønhed ...).

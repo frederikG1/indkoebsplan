@@ -57,3 +57,22 @@ Reglerne for, hvordan en indkøbsliste bliver til planer for 1–3 butikker. Pla
 
 - Ét tilbud kan høre til flere kategorier. Datamodellen skal derfor kunne koble tilbud og kategorier mange-til-mange (i dag har et produkt kun én kategori).
 - Standardværdierne (5 km, 2 butikker) står som konstanter i koden.
+
+## 6. Eksempel til rapportens 7.4 (kørt 14. dec)
+
+Kørt én gang med `POST /plans` på alle tilbud i ugeaviserne hentet 14. dec (1.665 tilbud). Listen blev lagt fast før kørslen.
+
+- **Request:** placering 55,6924, 12,5577 (EK, Nørrebro), `maxStores` 3, standard 5 km, `date` 2026-12-15 (inden for alle otte avisers gyldighed), antal 1 pr. vare.
+- **Liste (25):** Mælk, Yoghurt, Smør, Skiveost, Æg, Rugbrød, Toastbrød, Havregryn, Bananer, Æbler, Kartofler, Løg, Gulerødder, Agurk, Tomater, Hakket oksekød, Kyllingebrystfilet, Leverpostej, Skinkepålæg, Pasta, Ris, Kaffe, Juice, Toiletpapir, Opvask.
+- **Butikker:** 7 kæder inden for 5 km (ikke Bilka). 57 af 63 kombinationer er tilbage efter reglen om overflødige butikker.
+
+| Plan | Dækker | Pris | Besparelse | Ekstra km |
+| --- | --- | --- | --- | --- |
+| 365discount + Lidl + Netto | 23 af 25 | 507,50 kr. | 77,50 kr. | 2,3 |
+| 365discount + føtex + Netto | 22 af 25 | 430,50 kr. | 73,50 kr. | 0,1 |
+| 365discount + Lidl | 22 af 25 | 552,00 kr. | 30,00 kr. | 2,3 |
+| 365discount (reference) | 17 af 25 | 345,00 kr. | – | – |
+
+- Toastbrød og havregryn har intet tilbud i nogen kæde.
+- Skinkepålæg er matchet til "DELUXE Lufttørret spansk skinke" (Lidl, 199 kr.), en hel skinke. Mængder sammenlignes ikke (afsnit 2).
+- "Eller"-tilbud i den bedste plan, fx leverpostej → "Stryhns postej, julesylte eller røget medister".

@@ -19,7 +19,7 @@ Solo-hovedopgave på EK, 9. november 2026 – 8. januar 2027. Produktet omsætte
 | Kode | https://github.com/frederikG1/indkoebsplan (offentligt) |
 | Projektplan og tjekliste (Docs-artefakt) | https://claude.ai/artifact/U6ghTPQdusnDVAHLaosFR8 |
 | Trello-board | https://trello.com/b/XerdjJMK/hovedopgave-fra-indk |
-| Hovedrapport (Drive-mappen HOVEDOPGAVE) | "Hovedopgave ny (14. dec – med 10.3 og rettet kategori i afsnit 6)", id `17M5k7_jCaPaARKOnCo4sR3oDhGnu9RVgJRpmQ3AeqPM` |
+| Hovedrapport (Drive-mappen HOVEDOPGAVE) | "Hovedopgave NYESTE (14. dec – alle tilbud, ny 7.4 med 25 varer)", id `18LyxF0yE1NV6Xb_c0QsD69yKK-2XVvu5mMOfBxNgTUw` |
 | Dokumentation i repoet | `docs/matching.md`, `docs/planlaegning.md`, `docs/pipeline.md` |
 
 Planen (artefaktet) og Trello skal holdes i sync. Fremskridt krydses af begge steder, og logbogen på Trello får en kort note efter hver arbejdsdag.
@@ -55,7 +55,7 @@ Status 14. dec: Sprint 3 er lukket. Review og retro blev glemt fredag og holdt m
 
 **Lav ikke diagrammerne igen.** Figur 2–5 (domænemodel, ER, arkitektur og sekvens for `POST /plans`) står i rapporten og ligger som PNG på Drive fra 4. dec (`domaenemodel.png`, `er-diagram.png`, `arkitektur.png`, `sekvens.png`). Det samme gælder 7.1–7.4 og 8.1–8.6. Arkitekturfiguren skal kun tjekkes mod koden efter feature freeze 18. dec.
 
-**Overvejes nu (ikke besluttet):** Hent alle tilbud pr. avis i stedet for de første 100. Tjek giver højst 100 pr. kald, men `offset` virker (testet 14. dec: Netto 100 + 80 uden overlap). Ugeaviserne har 65–426 tilbud, ca. 1.700 i alt mod 800 i dag. Det ændrer ikke testsæt og holdout (egne TSV-filer), men rapportens tal om datamængden skal rettes. Formålet er flere varer med pris og en mere realistisk 7.4 med en større familieliste. 7.3 forbliver lille, fordi den skal kunne regnes i hånden.
+**Lavet 14. dec: alle tilbud og ny 7.4.** `fetch-offers` henter nu hele ugeavisen side for side (Tjek giver højst 100 pr. kald), 1.665 tilbud mod 800 før. Testsæt og holdout er uændrede (egne TSV-filer). Rapportens 7.4 bruger nu en fastlagt familieliste på 25 varer (bedste plan sparer 78 kr.). Request og resultat står i `docs/planlaegning.md` afsnit 6, så tallene kan genskabes. 2.3, markedsanalysen, 6.2 og 7.3 er rettet til.
 
 **Derefter (S4 fra 14. dec):**
 1. Rapportens 7.5 (præsentation) og 8.7 (React-webappen), som står som pladsholdere. Brug designvalgene fra 8. dec (se "Status: kode", frontend).
@@ -68,7 +68,7 @@ Hent ugens data før en demo (`npm run fetch-offers`, `import-offers`), da tilbu
 Alt er committet og pushet. Seneste kode-commit: `3393a15` (8. dec).
 
 **Backend (`backend/src`):**
-- `offers/`: Tjek-adapter (`TjekOfferAdapter.ts`, `tjekTypes.ts`, `tjekApi.ts`), `fetchTjek.ts` henter ugeaviser fra 8 kæder som fixtures, `importOffers.ts` lægger dem i SQLite og kører `classifyProducts.ts`, `fetchStores.ts` henter butikker inden for 2 km af EK. Fixtures ligger **ikke** i Git.
+- `offers/`: Tjek-adapter (`TjekOfferAdapter.ts`, `tjekTypes.ts`, `tjekApi.ts`), `fetchTjek.ts` henter hele ugeavisen fra 8 kæder som fixtures (100 pr. kald med offset), `importOffers.ts` lægger dem i SQLite og kører `classifyProducts.ts`, `fetchStores.ts` henter butikker inden for 2 km af EK. Fixtures ligger **ikke** i Git.
 - `core/`: `categories.ts` (keyword-matching), `plans.ts` (`buildPlans`: kombinationer af 1–3 kæder, billigste tilbud pr. vare, reference og besparelse), `distance.ts` (haversine, rute, ekstra km), `stores.ts` (nærmeste butik pr. kæde inden for radius). `categoryForItem` i `categories.ts` finder et listepunkts kategori ud fra navnet: præcist kategorinavn først, ellers keyword-matchingen. 19 unit tests med `node:test`.
 - `routes/`: `POST /plans`, `GET /categories`, `GET/POST/PUT/DELETE /list-items` (kræver login), `POST /auth/signup|login|logout`, `GET /auth/me`. `POST/PUT /list-items` tager ikke `categoryId` fra klienten men finder den selv; ukendt varenavn giver 400 med en besked.
 - `evaluation/`: `testset.tsv` (400 mærkede tilbud, uge 47), `holdout.tsv` (200, uge 49) og `evaluate.ts`.
@@ -94,7 +94,7 @@ Alt er committet og pushet. Seneste kode-commit: `3393a15` (8. dec).
 
 ## Status: rapport
 
-Hovedrapporten er "Hovedopgave ny (14. dec – med 10.3 og rettet kategori i afsnit 6)" i Drive-mappen HOVEDOPGAVE. Den er lavet som docx-kopi af 4. dec-versionen med brugerens egne rettelser, så figurer og tabeller er med. Ældre "Hovedopgave ny"-versioner kan slettes.
+Hovedrapporten er "Hovedopgave NYESTE (14. dec – alle tilbud, ny 7.4 med 25 varer)" i Drive-mappen HOVEDOPGAVE. Den er lavet som docx-kopi af 4. dec-versionen med brugerens egne rettelser, så figurer og tabeller er med. Ældre "Hovedopgave ny"-versioner kan slettes.
 
 - **Skrevet:** 1–3, 4 (krav og analyse, domænemodel = figur 2), 5 (datamodel, ER-diagram = figur 3), 6 (matching og evaluering inkl. holdout), 7.1–7.4 (kombinationer), 8 undtagen 8.7 (arkitektur = figur 4, sekvensdiagram = figur 5, tabel 12–16), 10.1–10.3. Afsnit 6 og 6.8 er rettet 14. dec: brugeren skriver varens navn, og systemet finder kategorien (ikke længere "brugeren vælger en kategori").
 - **Pladsholdere:** 7.5, 8.7, 9 (test), 10 resten, 11–13. Til 8.7: automatisk kategori i backend, datalist som autocomplete uden bibliotek (KISS), ét mønster i `api.ts` (DRY) og "serveren er sandheden" efter tilføj/slet.
@@ -104,7 +104,6 @@ Hovedrapporten er "Hovedopgave ny (14. dec – med 10.3 og rettet kategori i afs
   - Bilag mangler: user stories med acceptkriterier (ligger på Trello), kolonnelister og kodeuddrag som billeder.
   - Pipeline-figuren i afsnit 8 tjekkes mod koden efter feature freeze.
   - Overskriften på 10.2 siger "matching v1"; brugeren omdøber den selv (fx "Data og baseline-matching"). 10.3 hedder "Bedre matching og planer".
-  - 7.3 siger "18 unit tests"; der er 19.
 
 **Skriveregler for rapporten:**
 - Kun tal, der bærer en pointe. Et tal nævnes ét sted. Tabeller på ca. 3–6 rækker.
