@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { getMe, logout, type User } from "./api";
 import HomePage from "./components/HomePage";
-import LoginForm from "./components/LoginForm";
 
-// App holder styr på, om man er logget ind, og viser login eller forsiden.
+// App holder styr på, hvem der er logget ind. Forsiden vises altid,
+// også uden login: så kan man lave planer, men ikke gemme listen.
 function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -22,8 +22,7 @@ function App() {
   }
 
   if (loading) return <p>Henter…</p>;
-  if (!user) return <LoginForm onLogin={setUser} />;
-  return <HomePage user={user} onLogout={handleLogout} />;
+  return <HomePage user={user} onLogin={setUser} onLogout={handleLogout} />;
 }
 
 export default App;

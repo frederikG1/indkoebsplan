@@ -1,50 +1,78 @@
-/* Enkel styling inspireret af Goma og eTilbudsavis:
-   lys baggrund, hvide kort, én accentfarve. */
+/* Layout efter skitsen 14. dec: topbar, liste til venstre, planer i midten.
+   Lys baggrund, hvide kort, én accentfarve. Kun til computer (mobil er udskudt). */
 :root {
   --accent: #f0592a;
-  --border: #e5e5e5;
+  --accent-soft: #fff1ec;
+  --border: #e8e8e8;
   --muted: #6b6b6b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 16px rgb(0 0 0 / 5%);
   font-family: system-ui, sans-serif;
   color: #1a1a1a;
-  background: #f6f6f6;
+  background: #f6f6f4;
 }
 
 body {
   margin: 0;
 }
 
-/* Én smal kolonne midt på siden */
-#root {
-  max-width: 720px;
+/* Topbar over det hele, listen i en smal kolonne, planerne i resten */
+.layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  grid-template-areas:
+    "top  top"
+    "side main";
+  gap: 24px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 0 24px 40px;
+}
+
+.topbar {
+  grid-area: top;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.sidebar {
+  grid-area: side;
+  align-self: start;
+  position: sticky;
+  top: 24px;
+}
+
+.main {
+  grid-area: main;
+  min-width: 0;
 }
 
 h1 {
   margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
   color: var(--accent);
 }
 
 h2 {
   margin: 0 0 12px;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
 }
 
-.header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  color: var(--muted);
-}
-
-/* Kort: login, indkøbslisten og hver plan */
+/* Kort: listen, login og hver plan */
 section {
   background: white;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 16px;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow);
 }
 
 ul {
@@ -70,21 +98,34 @@ form {
 input,
 select {
   flex: 1;
-  min-width: 100px;
-  padding: 8px;
+  min-width: 80px;
+  padding: 8px 10px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   font: inherit;
+  background: white;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
 }
 
 button {
-  padding: 8px 14px;
+  padding: 8px 16px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--accent);
   color: white;
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
+  transition: filter 0.15s;
+}
+
+button:hover {
+  filter: brightness(0.95);
 }
 
 button:disabled {
@@ -92,55 +133,123 @@ button:disabled {
   cursor: default;
 }
 
-/* Små knapper (Log ud, Slet) er diskrete */
-.header button,
-li button {
+/* Diskrete knapper: Log ud, Slet, Tilbage */
+.topbar p button,
+li button,
+button.secondary {
   background: none;
   border: 1px solid var(--border);
   color: var(--muted);
+  font-weight: normal;
 }
 
-.make-plan {
-  width: 100%;
+/* Knap, der ser ud som et link ("Opret konto") */
+button.link {
+  padding: 0;
+  background: none;
+  color: var(--accent);
+}
+
+.hint {
+  margin: 12px 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* "Op til [2] butikker inden for [5] km [Lav plan]" som én linje */
+.plan-options {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: white;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.plan-options select {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.plan-options button {
+  margin-left: auto;
+}
+
+/* Planerne ved siden af hinanden, så de kan sammenlignes */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+/* Den bedste plan (først) fremhæves */
+.plan:first-child {
+  border-color: var(--accent);
+}
+
+.stats {
+  display: grid;
+  gap: 10px;
   margin-bottom: 16px;
-  padding: 12px;
-  font-weight: 600;
 }
 
-.summary {
+.stats div {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f8f8f6;
+}
+
+.plan:first-child .stats div:first-child {
+  background: var(--accent-soft);
+}
+
+.stats strong {
+  font-size: 1.3rem;
+}
+
+.stats span {
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
+  font-size: 0.9rem;
 }
 
 th {
   text-align: left;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--muted);
 }
 
 th,
 td {
-  padding: 8px 12px 8px 0;
+  padding: 6px 8px 6px 0;
 }
 
 td {
   border-top: 1px solid var(--border);
 }
 
-/* Prisen står til højre og med fed, som hos konkurrenterne */
+/* Prisen står til højre og med fed */
 th:last-child,
 td:last-child {
   text-align: right;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .error {
-  padding: 8px 12px;
-  border-radius: 8px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 10px;
   background: #fdecea;
   color: #b3261e;
 }

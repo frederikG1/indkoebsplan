@@ -47,6 +47,12 @@ export async function login(email: string, password: string): Promise<User> {
   return res.json();
 }
 
+// Opretter en konto. Backend logger også ind med det samme.
+export async function signup(username: string, email: string, password: string): Promise<User> {
+  const res = await send("POST", "/auth/signup", { username, email, password });
+  return res.json();
+}
+
 export async function logout(): Promise<void> {
   await send("POST", "/auth/logout");
 }
@@ -55,6 +61,14 @@ export async function logout(): Promise<void> {
 export async function getCategories(): Promise<{ id: number; name: string }[]> {
   const res = await send("GET", "/categories");
   return res.json();
+}
+
+// Kategorien for et varenavn, uden at varen gemmes. Bruges, når man ikke er logget ind.
+// Kaster fejlbeskeden, hvis navnet ikke kan genkendes.
+export async function matchCategory(name: string): Promise<number> {
+  const res = await send("GET", `/list-items/category?name=${encodeURIComponent(name)}`);
+  const data: { categoryId: number } = await res.json();
+  return data.categoryId;
 }
 
 export async function getListItems(): Promise<ListItem[]> {
@@ -71,9 +85,14 @@ export async function deleteListItem(id: number): Promise<void> {
   await send("DELETE", `/list-items/${id}`);
 }
 
-export async function createPlans(items: ListItem[]): Promise<PlansResult> {
-  // Dags dato i dansk tid som "YYYY-MM-DD" (det svenske format er netop sådan).
+// maxStores: højst så mange butikker i én plan (1–3). maxKm: kun butikker inden for så mange km.
+export async function createPlans(
+  items: ListItem[],
+  maxStores: number,
+  maxKm: number,
+): Promise<PlansResult> {
+  // Dags dato i dansk tid som "YYYY-MM-DD".
   const date = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
-  const res = await send("POST", "/plans", { location: LOCATION, items, date });
+  const res = await send("POST", "/plans", { location: LOCATION, items, date, maxStores, maxKm });
   return res.json();
 }

@@ -22,13 +22,26 @@ const PlanView = ({ plan, stores, items }: PlanViewProps) => {
   }
 
   return (
-    <section>
+    <section className="plan">
       <h2>{plan.chainIds.map(chainName).join(" + ")}</h2>
-      <p className="summary">
-        I alt {formatKr(plan.totalCents)} for {plan.coveredCount} af {plan.lines.length} varer ·
-        Besparelse i forhold til bedste enkeltbutik: {formatKr(plan.savingsCents)} ·
-        Ekstra km: {plan.extraKm.toFixed(1).replace(".", ",")}
-      </p>
+      {/* De tre tal, man vælger plan ud fra, står store øverst. */}
+      <div className="stats">
+        <div>
+          <strong>{formatKr(plan.totalCents)}</strong>
+          <span>{plan.coveredCount} af {plan.lines.length} varer</span>
+        </div>
+        <div>
+          {/* Besparelse og ekstra km kan være negative (shared/types.ts). */}
+          <strong>{plan.savingsCents > 0 ? formatKr(plan.savingsCents) : "–"}</strong>
+          <span>sparet mod bedste enkeltbutik</span>
+        </div>
+        <div>
+          <strong>
+            {plan.extraKm > 0 ? plan.extraKm.toFixed(1).replace(".", ",") + " km" : "–"}
+          </strong>
+          <span>ekstra i forhold til én butik</span>
+        </div>
+      </div>
 
       <table>
         <thead>

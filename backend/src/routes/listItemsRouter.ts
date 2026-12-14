@@ -19,6 +19,17 @@ function findCategoryId(name: string): number | undefined {
 const notRecognized = (name: string) =>
   `"${name}" kunne ikke genkendes. Prøv et mere præcist navn, fx skiveost i stedet for ost.`;
 
+// Kategorien for en vare, uden at den gemmes. Kræver ikke login,
+// så en gæst kan lave en liste efter samme regler som en indlogget bruger.
+router.get("/list-items/category", (req, res) => {
+  const name = String(req.query.name);
+  const categoryId = findCategoryId(name);
+  if (categoryId === undefined) {
+    return res.status(400).send({ errorMessage: notRecognized(name) });
+  }
+  res.send({ categoryId });
+});
+
 // Brugerens indkøbsliste.
 router.get("/list-items", isLoggedIn, (req, res) => {
   const userId = req.session.userId!;
