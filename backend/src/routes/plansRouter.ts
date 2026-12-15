@@ -1,7 +1,8 @@
 import { Router } from "express";
 import db from "../database/connection.ts";
 import { type CategoryOffer, createPlans } from "../core/plans.ts";
-import type { Store } from "../core/stores.ts";
+import { distanceKm } from "../core/distance.ts";
+import { COVERAGE_CENTER, COVERAGE_KM, type Store } from "../core/stores.ts";
 
 const router = Router();
 
@@ -10,6 +11,12 @@ router.post("/plans", (req, res) => {
   const { location, items, maxStores, maxKm, date } = req.body;
   if (!location || !items?.length || !date) {
     return res.status(400).send({ errorMessage: "location, items og date er påkrævet" });
+  }
+
+  // Uden for området mangler der butikker, så planen ville blive forkert.
+  // Skrevet med "!", så en ugyldig placering (NaN) også bliver afvist.
+  if (!(distanceKm(COVERAGE_CENTER, location) <= COVERAGE_KM)) {
+    return res.status(422).send({ errorMessage: "Vi har kun butikker i København. Vælg et sted i byen." });
   }
 
   // Kun tilbud, der gælder på indkøbsdagen. Kl. 12 UTC ligger midt på den danske dag.

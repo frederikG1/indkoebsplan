@@ -19,7 +19,9 @@ Reglerne for, hvordan en indkøbsliste bliver til planer for 1–3 butikker. Pla
 ## 3. Afstand og butikker
 
 **Beslutning:**
-- Brugeren vælger en maks. afstand (radius fra sin placering, standard 5 km) og et maks. antal butikker (1–3, standard 2).
+- Brugeren vælger sit sted med browserens geolocation eller ved at søge efter en bydel eller adresse (Photon, OpenStreetMap). Stedet gemmes ikke.
+- Servicen dækker København: steder højst 10 km fra EK. Butikker hentes 15 km ud, så steder i kanten også har alle butikker omkring sig.
+- Brugeren vælger en maks. afstand (radius fra sin placering, 1, 2 eller 5 km, standard 5 km) og et maks. antal butikker (1–3, standard 2).
 - Alle tilbud gælder hele kæden. For hver kæde bruges den nærmeste butik inden for radius.
 - Afstand er luftlinje (haversine). Der bruges ikke vejnet.
 - Ruten er tur-retur fra placeringen gennem planens butikker i den korteste rækkefølge. Med højst 3 butikker er der højst 6 rækkefølger, som alle prøves.

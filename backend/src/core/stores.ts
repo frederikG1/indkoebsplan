@@ -2,6 +2,11 @@ import { type Coordinates, distanceKm } from "./distance.ts";
 
 export const DEFAULT_MAX_DISTANCE_KM = 5;
 
+// Området, vi har butikker i: København, målt fra EK på Guldbergsgade.
+// fetchStores henter 5 km længere ud, så steder i kanten også har alle butikker omkring sig.
+export const COVERAGE_CENTER: Coordinates = { latitude: 55.6924, longitude: 12.5577 };
+export const COVERAGE_KM = 10;
+
 export type Store = Coordinates & {
   id: number;
   chainId: number;

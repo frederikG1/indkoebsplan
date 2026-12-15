@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import type { ListItem } from "../../../shared/types";
 import {
   addListItem, createPlans, deleteListItem, getListItems, matchCategory,
-  type NewListItem, type PlansResult, type User,
+  type NewListItem, type Place, type PlansResult, type User,
 } from "../api";
+import LocationPicker from "./LocationPicker";
 import LoginForm from "./LoginForm";
 import PlanView from "./PlanView";
 import ShoppingList from "./ShoppingList";
@@ -14,6 +15,9 @@ type HomePageProps = {
   onLogout: () => Promise<void>;
 };
 
+// Bruges, indtil brugeren vælger et andet sted.
+const DEFAULT_PLACE: Place = { label: "Nørrebro (EK)", latitude: 55.6924, longitude: 12.5577 };
+
 // Forsiden: topbar, listen i venstre side og planerne i midten.
 // Gæster kan lave en liste og se planer. Listen gemmes først, når man logger ind.
 const HomePage = ({ user, onLogin, onLogout }: HomePageProps) => {
@@ -23,6 +27,7 @@ const HomePage = ({ user, onLogin, onLogout }: HomePageProps) => {
   const [showLogin, setShowLogin] = useState(false);
   const [maxStores, setMaxStores] = useState(2); // samme standard som backend
   const [maxKm, setMaxKm] = useState(5);
+  const [place, setPlace] = useState<Place>(DEFAULT_PLACE);
   // Gæstens varer har negative id'er, så de aldrig blandes med serverens.
   const nextGuestId = useRef(-1);
 
@@ -91,13 +96,22 @@ const HomePage = ({ user, onLogin, onLogout }: HomePageProps) => {
     setResult(null);
   }
 
-  async function handleMakePlan() {
+  // Stedet er en parameter, fordi place først er opdateret ved næste rendering.
+  async function makePlan(from: Place) {
     setError("");
     try {
-      setResult(await createPlans(plannable, maxStores, maxKm));
+      setResult(await createPlans(from, plannable, maxStores, maxKm));
     } catch (err) {
       setError((err as Error).message); // fx "Ingen butikker inden for afstanden"
     }
+  }
+
+  // Vises der en plan, beregnes den igen fra det nye sted (user story 5).
+  async function handlePlaceChange(newPlace: Place) {
+    setPlace(newPlace);
+    setError("");
+    setResult(null); // fejler den nye beregning, står den gamle plan der ikke
+    if (result) await makePlan(newPlace);
   }
 
   return (
@@ -125,6 +139,8 @@ const HomePage = ({ user, onLogin, onLogout }: HomePageProps) => {
           <LoginForm onLogin={handleLogin} onCancel={() => setShowLogin(false)} />
         ) : (
           <>
+            <LocationPicker place={place} onChange={handlePlaceChange} />
+
             {/* Ændres et valg, passer den gamle plan ikke længere, så den fjernes. */}
             <div className="plan-options">
               Op til
@@ -144,10 +160,9 @@ const HomePage = ({ user, onLogin, onLogout }: HomePageProps) => {
                 <option value={1}>1</option>
                 <option value={2}>2</option>
                 <option value={5}>5</option>
-                <option value={10}>10</option>
               </select>
               km
-              <button onClick={handleMakePlan} disabled={plannable.length === 0}>
+              <button onClick={() => makePlan(place)} disabled={plannable.length === 0}>
                 Lav plan
               </button>
             </div>

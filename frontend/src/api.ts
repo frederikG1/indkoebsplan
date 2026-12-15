@@ -3,12 +3,11 @@ import type { ListItem, PlanWithKm } from "../../shared/types";
 // Alle kald til backend ligger i denne fil.
 const API_URL = "http://localhost:8080";
 
-// EK, Guldbergsgade. Geolocation kommer i S4.
-const LOCATION = { latitude: 55.6924, longitude: 12.5577 };
-
 export type User = { id: number; username: string; email: string };
 export type Store = { chainId: number; chainName: string; name: string; km: number };
 export type PlansResult = { stores: Store[]; plans: PlanWithKm[] };
+// Et sted, afstandene kan regnes fra. label er den tekst, brugeren ser.
+export type Place = { label: string; latitude: number; longitude: number };
 export type NewListItem = {
   name: string;
   requiredBrand: string | null;
@@ -87,12 +86,57 @@ export async function deleteListItem(id: number): Promise<void> {
 
 // maxStores: højst så mange butikker i én plan (1–3). maxKm: kun butikker inden for så mange km.
 export async function createPlans(
+  place: Place,
   items: ListItem[],
   maxStores: number,
   maxKm: number,
 ): Promise<PlansResult> {
   // Dags dato i dansk tid som "YYYY-MM-DD".
   const date = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
-  const res = await send("POST", "/plans", { location: LOCATION, items, date, maxStores, maxKm });
+  const res = await send("POST", "/plans", {
+    location: { latitude: place.latitude, longitude: place.longitude },
+    items, date, maxStores, maxKm,
+  });
   return res.json();
+}
+
+// Det, vi bruger af et svar fra Photon.
+type PhotonFeature = {
+  geometry: { coordinates: [number, number] }; // længdegrad først, så breddegrad
+  properties: {
+    type: string; // "house", "street", "district" (bydel) ...
+    name?: string;
+    street?: string;
+    housenumber?: string;
+    postcode?: string;
+    city?: string;
+  };
+};
+
+// Finder bydele, veje og adresser i København. Photon er en gratis søgetjeneste,
+// der bygger på OpenStreetMap. Den er det eneste kald, der ikke går til vores egen backend.
+export async function searchPlaces(query: string): Promise<Place[]> {
+  const params = new URLSearchParams({
+    q: query,
+    limit: "5",
+    bbox: "12.40,55.60,12.72,55.785", // firkant om København: vest, syd, øst, nord
+  });
+  // Kun steder/adresser og veje, ikke fx restauranter.
+  params.append("osm_tag", "place");
+  params.append("osm_tag", "highway");
+
+  const res = await fetch(`https://photon.komoot.io/api/?${params}`);
+  if (!res.ok) throw new Error("Søgningen svarer ikke");
+  const data: { features: PhotonFeature[] } = await res.json();
+
+  const places = data.features.map(({ geometry, properties: p }) => {
+    const [longitude, latitude] = geometry.coordinates;
+    const name = p.housenumber ? `${p.street ?? p.name ?? ""} ${p.housenumber}` : (p.name ?? "");
+    // En bydel har flere postnumre, så kun veje og adresser får postnummer og by med.
+    const hasPostcode = p.type === "house" || p.type === "street";
+    const label = hasPostcode ? `${name}, ${p.postcode ?? ""} ${p.city ?? ""}`.trim() : name;
+    return { label, latitude, longitude };
+  });
+  // En lang vej kan komme flere gange med samme navn. Behold den første.
+  return places.filter((place, i) => places.findIndex((p) => p.label === place.label) === i);
 }

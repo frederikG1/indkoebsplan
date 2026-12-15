@@ -1,6 +1,6 @@
 /* Layout efter skitsen 14. dec: topbar, listen i et mørkt panel til venstre, planerne i midten.
    Kølig salviegrøn baggrund, mørkegrønt panel og én accentfarve (rødbede).
-   Kun til computer (mobil er udskudt). Ingen eksterne fonte: Windows' Segoe UI Variable. */
+   Smalle skærme: se @media nederst. Ingen eksterne fonte: Windows' Segoe UI Variable. */
 :root {
   --paper: #e7ece6;   /* baggrund */
   --surface: #ffffff; /* kort */
@@ -239,6 +239,33 @@ button.link:hover {
   color: var(--muted);
 }
 
+/* Stedet, afstandene regnes fra */
+.location {
+  max-width: 620px;
+  margin: 8px 0 24px;
+}
+
+.location p {
+  margin: 0 0 10px;
+}
+
+.location form input {
+  flex: 1 1 200px;
+}
+
+.hits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.location [role="status"] {
+  margin: 12px 0 0;
+  color: var(--muted);
+}
+
 /* "Op til [2] butikker inden for [5] km" står som en stor sætning, valgene indlejret */
 .plan-options {
   display: flex;
@@ -392,4 +419,71 @@ td:last-child {
   border-radius: 10px;
   background: #fbe8e6;
   color: #a1261b;
+}
+
+/* Smalt vindue eller tablet: listen øverst, planerne under */
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "top"
+      "side"
+      "main";
+    padding: 0 16px 32px;
+  }
+
+  .sidebar {
+    position: static;
+    min-height: 0;
+  }
+
+  .plan-options {
+    flex-wrap: wrap;
+    font-size: 1.25rem;
+  }
+
+  /* Musen findes ikke altid her, så Slet er tydelig hele tiden */
+  li button {
+    opacity: 1;
+  }
+}
+
+/* Meget smalt: hver vare i planen bliver to linjer i stedet for fire kolonner */
+@media (max-width: 520px) {
+  .plan {
+    flex-basis: 100%;
+    min-width: 0;
+    padding: 16px;
+  }
+
+  .plan .stats div {
+    padding: 12px 10px;
+  }
+
+  .plan:first-child .stats div:first-child strong {
+    font-size: 1.3rem;
+  }
+
+  .plan thead {
+    display: none;
+  }
+
+  .plan tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 12px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .plan td {
+    padding: 0;
+    border: none;
+  }
+
+  /* Vare og pris på første linje, tilbud og butik på den næste */
+  .plan td:first-child { order: 1; font-weight: 600; }
+  .plan td:last-child { order: 2; }
+  .plan td:nth-child(2) { order: 3; }
+  .plan td:nth-child(3) { order: 4; text-align: right; }
 }

@@ -1,11 +1,12 @@
+import { COVERAGE_CENTER, COVERAGE_KM, DEFAULT_MAX_DISTANCE_KM } from "../../core/stores.ts";
 import db from "../../database/connection.ts";
 import { DEALER_IDS, TJEK_API } from "./tjekApi.ts";
 
-// Henter butikker inden for en radius af et fast punkt og gemmer dem i store.
+// Henter butikkerne i København og gemmer dem i store.
 // Kør: npm run fetch-stores
-const CENTER = { latitude: 55.6924, longitude: 12.5577 }; // EK, Guldbergsgade
-const RADIUS_METERS = 2000;
-const MAX_STORES = 100; // Tjeks loft pr. kald
+const RADIUS_METERS = (COVERAGE_KM + DEFAULT_MAX_DISTANCE_KM) * 1000;
+const PAGE_SIZE = 100; // Tjek giver højst 100 pr. kald, så butikkerne hentes side for side
+const MAX_PAGES = 20; // stopper løkken, hvis API'et en dag ignorerer offset
 
 type TjekStore = {
   id: string;
@@ -18,22 +19,27 @@ type TjekStore = {
   dealer: { name: string; description: string };
 };
 
-const params = new URLSearchParams({
-  dealer_ids: Object.values(DEALER_IDS).join(","),
-  r_lat: String(CENTER.latitude),
-  r_lng: String(CENTER.longitude),
-  r_radius: String(RADIUS_METERS),
-  limit: String(MAX_STORES),
-});
-const res = await fetch(`${TJEK_API}/stores?${params}`);
-if (!res.ok) throw new Error(`Tjek svarede ${res.status}`);
-const stores = (await res.json()) as TjekStore[];
+saveStores(await getAllStores());
 
-if (stores.length === MAX_STORES) {
-  console.warn("Ramte loftet på 100 butikker, så nogle mangler. Gør radius mindre.");
+async function getAllStores(): Promise<TjekStore[]> {
+  const stores: TjekStore[] = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const params = new URLSearchParams({
+      dealer_ids: Object.values(DEALER_IDS).join(","),
+      r_lat: String(COVERAGE_CENTER.latitude),
+      r_lng: String(COVERAGE_CENTER.longitude),
+      r_radius: String(RADIUS_METERS),
+      limit: String(PAGE_SIZE),
+      offset: String(page * PAGE_SIZE),
+    });
+    const res = await fetch(`${TJEK_API}/stores?${params}`);
+    if (!res.ok) throw new Error(`Tjek svarede ${res.status}`);
+    const batch = (await res.json()) as TjekStore[];
+    stores.push(...batch);
+    if (batch.length < PAGE_SIZE) return stores; // sidste side
+  }
+  throw new Error(`Fik mere end ${MAX_PAGES} sider butikker. Tjek, om offset stadig virker.`);
 }
-
-saveStores(stores);
 
 function saveStores(stores: TjekStore[]) {
   // Samme kædenavn som importOffers, så rækkefølgen af scripts er ligegyldig.
