@@ -66,8 +66,18 @@ Status 15. dec: Placering er færdig, committet og krydset af på Trello og i pr
 
 **Lavet 14. dec: alle tilbud og ny 7.4.** `fetch-offers` henter nu hele ugeavisen side for side (Tjek giver højst 100 pr. kald), 1.665 tilbud mod 800 før. Testsæt og holdout er uændrede (egne TSV-filer). Rapportens 7.4 bruger nu en fastlagt familieliste på 25 varer (bedste plan sparer 78 kr.). Request og resultat står i `docs/planlaegning.md` afsnit 6, så tallene kan genskabes. 2.3, markedsanalysen, 6.2 og 7.3 er rettet til.
 
+**Start her på næste computer: rapportens 8.7, derefter 7.5.** Begge beskriver webappen, som er færdig i koden, men står som tomme pladsholdere i afsnit, der ellers er skrevet. Uden dem er 1–8 ikke et komplet udkast 23. dec. De afhænger ikke af brugbarhedstesten, i modsætning til testafsnittet (9).
+
+- **8.7 · React-webappen** (frontend-delen af afsnit 8; backend står i 8.1–8.6). Start med den, da den ikke afhænger af noget. Indhold:
+  - Kategorien findes i backend ud fra varenavnet, så brugeren aldrig vælger mellem 86 kategorier.
+  - Forslag til varenavne med `<datalist>`, uden UI-bibliotek (KISS).
+  - Alle kald til serveren går gennem én `send`-hjælper i `api.ts` (DRY).
+  - Gæster kan bruge siden uden login; ved login gemmes listen på serveren.
+  - Kodeuddrag (som billede i bilag): `useEffect` med `[user]` og `handleUseMyLocation`, som viser forskellen på en effekt og en event handler.
+- **7.5 · Præsentation af planerne** (afsnit 7 handler om kombinationerne; 7.1–7.4 forklarer beregningen). 7.5 beskriver, hvordan resultatet vises: de 3 bedste planer som kort med pris, besparelse og ekstra km, og varer uden tilbud markeret, og hvorfor det er vist sådan. Kan med fordel få en sætning eller to fra brugbarhedstesten.
+
 **Næste (S4):**
-1. Rapportens 7.5 (præsentation) og 8.7 (React-webappen), som står som pladsholdere. Kodeuddrag til 8.7: `useEffect` med `[user]` og `handleUseMyLocation`, som viser forskellen på effekt og event handler.
+1. Rapportens 8.7 og 7.5, som beskrevet ovenfor.
 2. Brugbarhedstest senest 22. dec, derefter testafsnittet (9). Fund rettes før freeze.
 3. Demovideo 21.–22. dec (optag den så sent som muligt, så den ligner freeze-versionen).
 4. Ons. 23. dec: feature freeze og git-tag, komplet første udkast, S4 review og retro (afsnit 10.4).
