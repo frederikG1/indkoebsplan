@@ -1,6 +1,6 @@
 # Overlevering: Indkøbsplan (hovedopgave)
 
-Status pr. 15. december 2026. Erstatter versionen fra 18. november på Google Drive.
+Status pr. 18. december 2026. Erstatter versionen fra 18. november på Google Drive.
 
 > **Til Claude: Læs hele denne fil, før vi fortsætter.** Den beskriver, hvor vi er, hvad der er besluttet, og hvordan brugeren vil have, at du arbejder. Opret også `CLAUDE.local.md` og hukommelsen ud fra afsnittet "Personlig opsætning", hvis de ikke findes på maskinen. Tjek derefter `git log` og Trello, før du svarer på "hvor var vi nået til".
 
@@ -33,7 +33,7 @@ Sprintdatoerne er **uændrede**. Når noget bliver færdigt før tid, trækkes k
 | S1 | fra 9. nov | Backlog, datamodel, adapter til Tjek | Færdig |
 | S2 | – | Import, matching-baseline, testsæt, planlogik (haversine, rute, kombinationer) med unit tests | Færdig |
 | S3 | til fre. 11. dec | Matching-forbedring og holdout, REST-API, login, rapport 4–8, simpel React-side (færdig 8. dec, autocomplete trukket ind fra S4). Review og retro holdt 14. dec (glemt fredag) | Færdig |
-| S4 | 14.–23. dec | React-polish (lavet), placering (lavet 15. dec), brugbarhedstest senest 22. dec, feature freeze + git-tag 18. dec (samme dag: intern milepæl, afsnit 1–8 klar), demovideo ca. 21.–22. dec, første komplette udkast 23. dec | |
+| S4 | 14.–23. dec | React-polish (lavet), placering (lavet 15. dec), brugbarhedstest senest 22. dec, demovideo ca. 21.–22. dec, feature freeze + git-tag ons. 23. dec (flyttet fra 18. dec), første komplette udkast og review/retro 23. dec | I gang |
 | S5 · Rapport og aflevering | 28. dec – 8. jan | Diskussion, konklusion, procesevaluering, bilag, redigering. Kun fejlrettelser i koden. Retro 5.–6. jan | |
 
 **Ændringer siden 18. nov:**
@@ -51,6 +51,8 @@ Bemærk: Trello-boardets beskrivelse siger stadig "sprints på én uge, S1–S9"
 
 ## Hvor vi slap
 
+**18. dec: feature freeze flyttet fra fre. 18. dec til ons. 23. dec** (brugerens beslutning: ingen grund til at fryse tidligere). Rettet på Trello (kortet og milepælen) og i projektplanen. Den interne milepæl "afsnit 1–8 klar 18. dec" er droppet; alt samles til 23. dec. Der er ikke lavet kode eller rapport 16.–17. dec. Der holdes ikke ugentligt review; S4's review og retro er 23. dec.
+
 Status 15. dec: Placering er færdig, committet og krydset af på Trello og i projektplanen. Logbogen har en note for 15. dec.
 
 **Lavet 15. dec: placering og responsivt layout.**
@@ -60,15 +62,15 @@ Status 15. dec: Placering er færdig, committet og krydset af på Trello og i pr
 - Afprøvet i browseren: EK, Valby, en præcis adresse, ingen resultater, afvist placering og Roskilde. Afvist placering og Roskilde var simuleret, og en rigtig, godkendt placering er ikke bekræftet af Claude.
 - Rapporten: figur 4 og 5 er tegnet om, teksten om placering i afsnit 8 er rettet, og "rette" er fjernet fra krav 1 (tabel 5 og Trello).
 
-**Lav ikke diagrammerne igen.** Figur 2–5 (domænemodel, ER, arkitektur og sekvens for `POST /plans`) står i rapporten. Figur 4 og 5 er opdateret 15. dec; de løse `arkitektur.png` og `sekvens.png` på Drive er de gamle fra 4. dec. Det samme gælder 7.1–7.4 og 8.1–8.6. Arkitekturfiguren skal kun tjekkes mod koden efter feature freeze 18. dec.
+**Lav ikke diagrammerne igen.** Figur 2–5 (domænemodel, ER, arkitektur og sekvens for `POST /plans`) står i rapporten. Figur 4 og 5 er opdateret 15. dec; de løse `arkitektur.png` og `sekvens.png` på Drive er de gamle fra 4. dec. Det samme gælder 7.1–7.4 og 8.1–8.6. Arkitekturfiguren skal kun tjekkes mod koden efter feature freeze 23. dec.
 
 **Lavet 14. dec: alle tilbud og ny 7.4.** `fetch-offers` henter nu hele ugeavisen side for side (Tjek giver højst 100 pr. kald), 1.665 tilbud mod 800 før. Testsæt og holdout er uændrede (egne TSV-filer). Rapportens 7.4 bruger nu en fastlagt familieliste på 25 varer (bedste plan sparer 78 kr.). Request og resultat står i `docs/planlaegning.md` afsnit 6, så tallene kan genskabes. 2.3, markedsanalysen, 6.2 og 7.3 er rettet til.
 
 **Næste (S4):**
 1. Rapportens 7.5 (præsentation) og 8.7 (React-webappen), som står som pladsholdere. Kodeuddrag til 8.7: `useEffect` med `[user]` og `handleUseMyLocation`, som viser forskellen på effekt og event handler.
-2. Feature freeze og git-tag fre. 18. dec.
-3. Brugbarhedstest senest 22. dec, derefter testafsnittet (9).
-4. Demovideo 21.–22. dec og komplet første udkast 23. dec.
+2. Brugbarhedstest senest 22. dec, derefter testafsnittet (9). Fund rettes før freeze.
+3. Demovideo 21.–22. dec (optag den så sent som muligt, så den ligner freeze-versionen).
+4. Ons. 23. dec: feature freeze og git-tag, komplet første udkast, S4 review og retro (afsnit 10.4).
 
 Hent ugens data før en demo (`npm run fetch-offers`, `import-offers`), da tilbuddene udløber ugentligt.
 
